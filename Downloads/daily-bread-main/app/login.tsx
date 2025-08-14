@@ -14,7 +14,7 @@ import {
   Platform,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Mail, Sparkles, Heart, Book, Moon, Shield, ArrowRight, Star, Zap, Globe, Eye, EyeOff, Lock, User } from 'lucide-react-native';
+import { Mail, Eye, EyeOff, Lock, User, Star, Zap, Globe, Book, Sparkles, ArrowRight } from 'lucide-react-native';
 import { Colors } from '@/constants/DesignTokens';
 import { router } from 'expo-router';
 import { useAuth } from '@/hooks/useAuth';
@@ -125,36 +125,7 @@ export default function LoginScreen() {
     router.push('/signup');
   };
 
-  const features = [
-    {
-      icon: <Book size={28} color="white" />,
-      title: 'Bible Study',
-      description: 'AI-powered scripture insights',
-      gradient: ['#667eea', '#764ba2'],
-      delay: 0,
-    },
-    {
-      icon: <Heart size={28} color="white" />,
-      title: 'Prayer Tracker',
-      description: 'Track prayers & see answers',
-      gradient: ['#f093fb', '#f5576c'],
-      delay: 200,
-    },
-    {
-      icon: <Moon size={28} color="white" />,
-      title: 'Dream Interpretation',
-      description: 'Understand your dreams with biblical wisdom',
-      gradient: ['#6366F1', '#8B5CF6'],
-      delay: 400,
-    },
-    {
-      icon: <Sparkles size={28} color="white" />,
-      title: 'AI Assistant',
-      description: 'Biblical guidance & wisdom',
-      gradient: ['#43e97b', '#38f9d7'],
-      delay: 600,
-    },
-  ];
+
 
   const spin = rotateAnim.interpolate({
     inputRange: [0, 1],
@@ -340,77 +311,9 @@ export default function LoginScreen() {
               </BlurView>
             </Animated.View>
 
-            {/* Features Grid */}
-            <Animated.View style={[styles.featuresSection, { transform: [{ scale: scaleAnim }] }]}>
-              <Text style={styles.featuresTitle}>Discover Your Faith</Text>
-              <View style={styles.featuresGrid}>
-                {features.map((feature, index) => (
-                  <Animated.View
-                    key={index}
-                    style={[
-                      styles.featureCard,
-                      {
-                        opacity: fadeAnim,
-                        transform: [{
-                          translateY: slideAnim.interpolate({
-                            inputRange: [0, 100],
-                            outputRange: [0, 100 + (index * 20)],
-                          })
-                        }]
-                      }
-                    ]}
-                  >
-                    <TouchableOpacity activeOpacity={0.8}>
-                      <LinearGradient
-                        colors={['rgba(255, 255, 255, 0.15)', 'rgba(255, 255, 255, 0.05)']}
-                        style={styles.featureCardInner}
-                      >
-                        <LinearGradient
-                          colors={feature.gradient}
-                          style={styles.featureIcon}
-                        >
-                          {feature.icon}
-                        </LinearGradient>
-                        <Text style={styles.featureTitle}>{feature.title}</Text>
-                        <Text style={styles.featureDescription}>{feature.description}</Text>
-                      </LinearGradient>
-                    </TouchableOpacity>
-                  </Animated.View>
-                ))}
-              </View>
-            </Animated.View>
 
-            {/* Trust Section */}
-            <Animated.View style={[styles.trustSection, { transform: [{ scale: scaleAnim }] }]}>
-              <BlurView intensity={20} style={styles.trustCard}>
-                <LinearGradient
-                  colors={['rgba(255, 255, 255, 0.1)', 'rgba(255, 255, 255, 0.05)']}
-                  style={styles.trustCardInner}
-                >
-                  <View style={styles.trustHeader}>
-                    <LinearGradient
-                      colors={['#10B981', '#059669']}
-                      style={styles.trustIcon}
-                    >
-                      <Shield size={24} color="white" />
-                    </LinearGradient>
-                    <Text style={styles.trustTitle}>Secure & Private</Text>
-                  </View>
-                  <Text style={styles.trustDescription}>
-                    Your spiritual journey is personal. We use secure authentication 
-                    to protect your data while keeping your prayers and reflections private.
-                  </Text>
-                  <View style={styles.trustFeatures}>
-                    {['End-to-end encryption', 'Private prayer journal', 'Secure cloud sync'].map((feature, index) => (
-                      <View key={index} style={styles.trustFeature}>
-                        <View style={styles.trustDot} />
-                        <Text style={styles.trustFeatureText}>{feature}</Text>
-                      </View>
-                    ))}
-                  </View>
-                </LinearGradient>
-              </BlurView>
-            </Animated.View>
+
+
 
             {/* Bottom Spacing */}
             <View style={styles.bottomSpacing} />
@@ -653,122 +556,7 @@ const styles = StyleSheet.create({
     textDecorationLine: 'underline',
   },
 
-  // Features Section
-  featuresSection: {
-    marginBottom: 40,
-  },
-  featuresTitle: {
-    fontSize: 28,
-    fontWeight: '800',
-    color: Colors.neutral[800],
-    textAlign: 'center',
-    marginBottom: 32,
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: { width: 0, height: 2 },
-    textShadowRadius: 4,
-  },
-  featuresGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 16,
-    justifyContent: 'space-between',
-  },
-  featureCard: {
-    width: (width - 64) / 2,
-    borderRadius: 20,
-    overflow: 'hidden',
-  },
-  featureCardInner: {
-    padding: 24,
-    alignItems: 'center',
-    minHeight: 160,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  featureIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: 16,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 16,
-  },
-  featureTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: Colors.neutral[800],
-    marginBottom: 8,
-    textAlign: 'center',
-  },
-  featureDescription: {
-    fontSize: 13,
-    color: Colors.neutral[600],
-    textAlign: 'center',
-    lineHeight: 18,
-  },
 
-  // Trust Section
-  trustSection: {
-    marginBottom: 40,
-  },
-  trustCard: {
-    borderRadius: 24,
-    overflow: 'hidden',
-  },
-  trustCardInner: {
-    padding: 28,
-    borderRadius: 24,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  trustHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 16,
-    gap: 12,
-  },
-  trustIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  trustTitle: {
-    fontSize: 22,
-    fontWeight: '700',
-    color: Colors.neutral[800],
-  },
-  trustDescription: {
-    fontSize: 15,
-    color: Colors.neutral[600],
-    lineHeight: 22,
-    marginBottom: 20,
-  },
-  trustFeatures: {
-    gap: 12,
-  },
-  trustFeature: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
-  trustDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#10B981',
-  },
-  trustFeatureText: {
-    fontSize: 14,
-    color: Colors.neutral[600],
-    fontWeight: '500',
-  },
 
   bottomSpacing: {
     height: 40,

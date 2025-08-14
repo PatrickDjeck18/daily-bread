@@ -8,10 +8,12 @@ import {
   Alert,
   Dimensions,
   TextInput,
+  Modal,
+  StatusBar,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Plus, Trash2, Smile } from 'lucide-react-native';
+import { Plus, Trash2, Smile, X } from 'lucide-react-native';
 import { supabase } from '../../lib/supabase';
 import { Colors } from '../../constants/DesignTokens';
 
@@ -60,6 +62,7 @@ export default function MoodTrackerScreen() {
   const [notes, setNotes] = useState('');
   const [moodHistory, setMoodHistory] = useState<MoodEntry[]>([]);
   const [loading, setLoading] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
 
   useEffect(() => {
     fetchMoodHistory();
@@ -71,7 +74,7 @@ export default function MoodTrackerScreen() {
         .from('mood_entries')
         .select('*')
         .order('created_at', { ascending: false })
-        .limit(20);
+        .limit(10); // Show only 10 most recent moods
 
       if (error) throw error;
       setMoodHistory(data || []);
@@ -107,8 +110,13 @@ export default function MoodTrackerScreen() {
 
       console.log('Mood saved successfully:', data);
       Alert.alert('Success', 'Mood saved successfully!');
+      
+      // Reset form and close modal
       setSelectedMood(null);
       setNotes('');
+      setModalVisible(false);
+      
+      // Refresh mood history
       fetchMoodHistory();
     } catch (error: any) {
       console.error('Error saving mood:', error);
@@ -141,83 +149,52 @@ export default function MoodTrackerScreen() {
     return moods.find(mood => mood.id === moodId)?.color || '#6B7280';
   };
 
+  const openNewMoodModal = () => {
+    setModalVisible(true);
+    setSelectedMood(null);
+    setNotes('');
+  };
+
+  const closeModal = () => {
+    setModalVisible(false);
+    setSelectedMood(null);
+    setNotes('');
+  };
+
   return (
     <View style={styles.container}>
-             {/* Header */}
-       <View style={styles.header}>
-         <View style={styles.headerLeft}>
-           <Text style={styles.headerTitle}>Mood Tracker</Text>
-           <Text style={styles.headerSubtitle}>Track your daily emotions</Text>
-         </View>
-         <View style={styles.headerRight}>
-           <TouchableOpacity style={styles.headerButton}>
-             <Smile size={24} color="white" />
-           </TouchableOpacity>
-         </View>
-       </View>
+      <StatusBar barStyle="dark-content" backgroundColor="white" />
+      
+      {/* Header */}
+      <View style={styles.header}>
+        <View style={styles.headerLeft}>
+          <Text style={styles.headerTitle}>Mood Tracker</Text>
+          <Text style={styles.headerSubtitle}>Track your daily emotions</Text>
+        </View>
+        <View style={styles.headerRight}>
+          <TouchableOpacity style={styles.headerButton}>
+            <Smile size={24} color="white" />
+          </TouchableOpacity>
+        </View>
+      </View>
 
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        {/* Current Mood Selection */}
+        {/* Recent Moods Section */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>How are you feeling today?</Text>
+            <Text style={styles.sectionTitle}>Recent Moods</Text>
+            <TouchableOpacity onPress={openNewMoodModal} style={styles.addButton}>
+              <Plus size={20} color="#3B82F6" />
+            </TouchableOpacity>
           </View>
-          <View style={styles.moodGrid}>
-            {moods.map((mood) => (
-              <TouchableOpacity
-                key={mood.id}
-                style={[
-                  styles.moodButton,
-                  selectedMood === mood.id && styles.moodButtonSelected
-                ]}
-                onPress={() => setSelectedMood(mood.id)}
-              >
-                <View style={[styles.moodGradient, { backgroundColor: mood.color }]}>
-                  <Text style={styles.moodLabel}>{mood.label}</Text>
-                </View>
-              </TouchableOpacity>
-            ))}
-          </View>
-        </View>
-
-        {/* Notes Section */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Add notes (optional)</Text>
-          <View style={styles.notesContainer}>
-            <TextInput
-              style={styles.notesInput}
-              placeholder="How was your day? Any specific thoughts or feelings?"
-              value={notes}
-              onChangeText={setNotes}
-              multiline
-              numberOfLines={3}
-              placeholderTextColor="#9CA3AF"
-            />
-          </View>
-        </View>
-
-        {/* Save Button */}
-        <TouchableOpacity
-          style={[styles.saveButton, !selectedMood && styles.saveButtonDisabled]}
-          onPress={saveMood}
-          disabled={!selectedMood || loading}
-        >
-          <View style={styles.saveButtonGradient}>
-            <Text style={styles.saveButtonText}>
-              {loading ? 'Saving...' : 'Save Mood'}
-            </Text>
-          </View>
-        </TouchableOpacity>
-
-
-
-        {/* Mood History */}
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Recent Moods</Text>
+          
           {moodHistory.length === 0 ? (
             <View style={styles.emptyState}>
               <Text style={styles.emptyStateText}>No mood entries yet</Text>
               <Text style={styles.emptyStateSubtext}>Start tracking your daily moods!</Text>
+              <TouchableOpacity onPress={openNewMoodModal} style={styles.emptyStateButton}>
+                <Text style={styles.emptyStateButtonText}>Add Your First Mood</Text>
+              </TouchableOpacity>
             </View>
           ) : (
             <View style={styles.historyContainer}>
@@ -258,12 +235,90 @@ export default function MoodTrackerScreen() {
               ))}
             </View>
           )}
-                 </View>
-         
-         {/* Bottom spacing for tab bar */}
-         <View style={styles.bottomSpacing} />
-       </ScrollView>
-     </View>
+        </View>
+        
+        {/* Bottom spacing for tab bar */}
+        <View style={styles.bottomSpacing} />
+      </ScrollView>
+
+      {/* Floating Action Button */}
+      <TouchableOpacity style={styles.fab} onPress={openNewMoodModal}>
+        <Plus size={28} color="white" />
+      </TouchableOpacity>
+
+      {/* New Mood Entry Modal */}
+      <Modal
+        visible={modalVisible}
+        animationType="slide"
+        presentationStyle="pageSheet"
+        onRequestClose={closeModal}
+      >
+        <View style={styles.modalContainer}>
+          {/* Modal Header */}
+          <View style={styles.modalHeader}>
+            <Text style={styles.modalTitle}>Add New Mood</Text>
+            <TouchableOpacity onPress={closeModal} style={styles.closeButton}>
+              <X size={24} color="#6B7280" />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView style={styles.modalScrollView} showsVerticalScrollIndicator={false}>
+            {/* Mood Selection */}
+            <View style={[styles.modalSection, styles.firstModalSection]}>
+              <Text style={styles.modalSectionTitle}>How are you feeling?</Text>
+              <View style={styles.moodGrid}>
+                {moods.map((mood) => (
+                  <TouchableOpacity
+                    key={mood.id}
+                    style={[
+                      styles.moodButton,
+                      selectedMood === mood.id && styles.moodButtonSelected
+                    ]}
+                    onPress={() => setSelectedMood(mood.id)}
+                  >
+                    <View style={[styles.moodGradient, { backgroundColor: mood.color }]}>
+                      <Text style={styles.moodLabel}>{mood.label}</Text>
+                    </View>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
+            {/* Notes Section */}
+            <View style={styles.modalSection}>
+              <Text style={styles.modalSectionTitle}>Add notes (optional)</Text>
+              <View style={styles.notesContainer}>
+                <TextInput
+                  style={styles.notesInput}
+                  placeholder="How was your day? Any specific thoughts or feelings?"
+                  value={notes}
+                  onChangeText={setNotes}
+                  multiline
+                  numberOfLines={4}
+                  placeholderTextColor="#9CA3AF"
+                />
+              </View>
+            </View>
+
+            {/* Save Button */}
+            <TouchableOpacity
+              style={[styles.saveButton, !selectedMood && styles.saveButtonDisabled]}
+              onPress={saveMood}
+              disabled={!selectedMood || loading}
+            >
+              <View style={styles.saveButtonGradient}>
+                <Text style={styles.saveButtonText}>
+                  {loading ? 'Saving...' : 'Save Mood'}
+                </Text>
+              </View>
+            </TouchableOpacity>
+
+            {/* Bottom spacing */}
+            <View style={styles.modalBottomSpacing} />
+          </ScrollView>
+        </View>
+      </Modal>
+    </View>
   );
 }
 
@@ -313,100 +368,29 @@ const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingBottom: 140, // Space for floating tab bar
+    paddingBottom: 140,
   },
   section: {
     marginBottom: 32,
     paddingHorizontal: 16,
   },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
     color: '#1F2937',
-    marginBottom: 16,
   },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  moodGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    justifyContent: 'center',
-  },
-  moodButton: {
-    width: (screenWidth - 96) / 4,
-    borderRadius: 12,
-    overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 6,
-    elevation: 3,
-  },
-  moodButtonSelected: {
-    shadowOpacity: 0.2,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  moodGradient: {
-    padding: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
-    minHeight: 60,
-  },
-  moodLabel: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: 'white',
-    textAlign: 'center',
-  },
-  notesContainer: {
-    backgroundColor: 'white',
-    borderRadius: 16,
-    padding: 20,
+  addButton: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: '#F0F9FF',
     borderWidth: 1,
-    borderColor: '#E5E7EB',
-    minHeight: 100,
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 1,
-  },
-  notesInput: {
-    fontSize: 16,
-    color: '#1F2937',
-    textAlignVertical: 'top',
-    minHeight: 80,
-    width: '100%',
-  },
-  saveButton: {
-    borderRadius: 16,
-    overflow: 'hidden',
-    marginBottom: 32,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.15,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  saveButtonDisabled: {
-    opacity: 0.5,
-  },
-  saveButtonGradient: {
-    backgroundColor: '#10B981',
-    paddingVertical: 16,
-    alignItems: 'center',
-  },
-  saveButtonText: {
-    fontSize: 18,
-    fontWeight: '600',
-    color: 'white',
+    borderColor: '#E0F2FE',
   },
   emptyState: {
     alignItems: 'center',
@@ -421,6 +405,18 @@ const styles = StyleSheet.create({
   emptyStateSubtext: {
     fontSize: 14,
     color: '#9CA3AF',
+    marginBottom: 20,
+  },
+  emptyStateButton: {
+    backgroundColor: '#3B82F6',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 12,
+  },
+  emptyStateButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '600',
   },
   historyContainer: {
     gap: 12,
@@ -474,6 +470,146 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   bottomSpacing: {
-    height: 140, // Space for floating tab bar
+    height: 140,
+  },
+  // Floating Action Button
+  fab: {
+    position: 'absolute',
+    bottom: 100,
+    right: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: '#3B82F6',
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  // Modal Styles
+  modalContainer: {
+    flex: 1,
+    backgroundColor: 'white',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 60,
+    paddingBottom: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: '#E5E7EB',
+    backgroundColor: 'white',
+  },
+  modalTitle: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#1F2937',
+  },
+  closeButton: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: '#F3F4F6',
+  },
+  modalScrollView: {
+    flex: 1,
+    paddingHorizontal: 20,
+  },
+  modalSection: {
+    marginBottom: 32,
+    paddingHorizontal: 16,
+  },
+  modalSectionTitle: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: '#1F2937',
+    marginBottom: 16,
+  },
+  firstModalSection: {
+    marginTop: 20, // Add this style to create spacing
+  },
+  moodGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    justifyContent: 'center',
+  },
+  moodButton: {
+    width: (screenWidth - 96) / 4,
+    borderRadius: 12,
+    overflow: 'hidden',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    elevation: 3,
+  },
+  moodButtonSelected: {
+    shadowOpacity: 0.2,
+    shadowRadius: 12,
+    elevation: 8,
+  },
+  moodGradient: {
+    padding: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 60,
+  },
+  moodLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: 'white',
+    textAlign: 'center',
+  },
+  notesContainer: {
+    backgroundColor: 'white',
+    borderRadius: 16,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: '#E5E7EB',
+    minHeight: 120,
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 1,
+  },
+  notesInput: {
+    fontSize: 16,
+    color: '#1F2937',
+    textAlignVertical: 'top',
+    minHeight: 100,
+    width: '100%',
+  },
+  saveButton: {
+    borderRadius: 16,
+    overflow: 'hidden',
+    marginBottom: 32,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  saveButtonDisabled: {
+    opacity: 0.5,
+  },
+  saveButtonGradient: {
+    backgroundColor: '#10B981',
+    paddingVertical: 16,
+    alignItems: 'center',
+  },
+  saveButtonText: {
+    fontSize: 18,
+    fontWeight: '600',
+    color: 'white',
+  },
+  modalBottomSpacing: {
+    height: 40,
   },
 });

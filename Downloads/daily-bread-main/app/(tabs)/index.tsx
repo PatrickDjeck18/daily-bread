@@ -10,6 +10,7 @@ import {
   Dimensions,
   Animated,
   Platform,
+  ActivityIndicator,
 } from 'react-native';
 
 import { router } from 'expo-router';
@@ -32,6 +33,8 @@ import {
   Target,
   Zap,
   BookOpen,
+  ArrowRight,
+  Book,
 } from 'lucide-react-native';
 import { CircularProgress } from '@/components/CircularProgress';
 import { useAuth } from '@/hooks/useAuth';
@@ -431,288 +434,105 @@ export default function HomeScreen() {
             </View>
           </Animated.View>
 
-          {/* Enhanced Daily Goal Section */}
+          {/* Simplified Modern Daily Progress Section */}
           <Animated.View style={[
-            styles.dailyGoalContainer, 
+            styles.dailyProgressContainer, 
             { 
               transform: [{ scale: scaleAnim }],
               marginTop: getResponsiveValue(24, 32, 40)
             }
           ]}>
-            <BlurView intensity={20} style={styles.goalBlurView}>
-              <View
-                style={[
-                  styles.goalCard,
-                  {
-                    padding: getResponsiveValue(24, 28, 32),
-                  }
-                ]}
-              >
-                {/* Enhanced Header */}
-                <View style={styles.goalHeader}>
-                  <Text style={[
-                    styles.dailyGoalTitle,
-                    { fontSize: getResponsiveFontSize(24, 26, 28) }
-                  ]}>
-                    Daily Progress
-                  </Text>
-                  <Text style={[
-                    styles.dailyGoalSubtitle,
-                    { fontSize: getResponsiveFontSize(16, 18, 20) }
-                  ]}>
-                    {user ? (todayActivity?.activities_completed || 0) : 0} of 4 activities completed
-                  </Text>
-                </View>
-
-                <View style={[
-                  styles.progressContainer,
-                  {
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    gap: getResponsiveValue(32, 36, 40),
-                    justifyContent: 'center',
-                    marginTop: 24
-                  }
-                ]}>
-                  {/* Enhanced Progress Circle with Ring */}
-                  <View style={styles.progressWrapper}>
-                    <Animated.View style={[
-                      styles.modernProgressWrapper,
-                      { transform: [{ scale: pulseAnim }] }
-                    ]}>
-                      {/* Outer Progress Ring */}
-                      <View style={styles.progressRingContainer}>
-                        <View style={[
-                          styles.progressRing,
-                          {
-                            width: getResponsiveValue(120, 140, 160),
-                            height: getResponsiveValue(120, 140, 160),
-                          }
-                        ]}>
-                          <View style={[
-                            styles.progressRingTrack,
-                            {
-                              width: getResponsiveValue(120, 140, 160),
-                              height: getResponsiveValue(120, 140, 160),
-                            }
-                          ]} />
-                          <View style={[
-                            styles.progressRingFill,
-                            {
-                              width: getResponsiveValue(120, 140, 160),
-                              height: getResponsiveValue(120, 140, 160),
-                              transform: [{ rotate: `${(goalPercentage / 100) * 360}deg` }]
-                            }
-                          ]} />
-                        </View>
-                      </View>
-                      
-                      {/* Center Content */}
-                      <View style={[
-                        styles.modernProgressCircle,
-                        {
-                          width: getResponsiveValue(100, 120, 140),
-                          height: getResponsiveValue(100, 120, 140),
-                          borderRadius: getResponsiveValue(50, 60, 70)
-                        }
-                      ]}>
-                        <View style={[
-                          styles.innerProgressCircle,
-                          {
-                            width: getResponsiveValue(80, 96, 112),
-                            height: getResponsiveValue(80, 96, 112),
-                            borderRadius: getResponsiveValue(40, 48, 56)
-                          }
-                        ]}>
-                          <Text style={[
-                            styles.modernProgressText,
-                            { fontSize: getResponsiveFontSize(20, 22, 24) }
-                          ]}>
-                            {goalPercentage}%
-                          </Text>
-                          <Text style={[
-                            styles.modernProgressLabel,
-                            { fontSize: getResponsiveFontSize(12, 14, 16) }
-                          ]}>
-                            Complete
-                          </Text>
-                        </View>
-                      </View>
-                      
-                      {/* Enhanced glow effect */}
-                      <Animated.View style={[
-                        styles.progressGlow,
-                        {
-                          width: getResponsiveValue(140, 160, 180),
-                          height: getResponsiveValue(140, 160, 180),
-                          borderRadius: getResponsiveValue(70, 80, 90),
-                          opacity: pulseAnim.interpolate({
-                            inputRange: [1, 1.05],
-                            outputRange: [0.2, 0.5],
-                          })
-                        }
-                      ]} />
-                    </Animated.View>
-                  </View>
-                  
-                  {/* Enhanced Streak Badge - Now positioned to the right */}
-                  <Animated.View style={[
-                    styles.streakContainer,
-                    { transform: [{ scale: pulseAnim }] }
-                  ]}>
-                    <View
-                      style={[
-                        styles.streakBadge,
-                        {
-                          paddingHorizontal: getResponsiveValue(20, 24, 28),
-                          paddingVertical: getResponsiveValue(16, 20, 24),
-                          borderRadius: getResponsiveValue(20, 24, 28)
-                        }
-                      ]}
-                    >
-                      <Animated.Text style={[
-                        styles.streakEmoji,
-                        { 
-                          fontSize: getResponsiveValue(28, 32, 36),
-                          transform: [{ scale: pulseAnim }]
-                        }
-                      ]}>
-                        🔥
-                      </Animated.Text>
-                      <Text style={[
-                        styles.streakNumber,
-                        { fontSize: getResponsiveFontSize(20, 22, 24) }
-                      ]}>
-                        {user ? (profile?.current_streak || 0) : 0}
-                      </Text>
-                      <Text style={[
-                        styles.streakText,
-                        { fontSize: getResponsiveFontSize(12, 14, 16) }
-                      ]}>
-                        Day Streak
-                      </Text>
-                    </View>
-                  </Animated.View>
-                </View>
-                
-                {/* Progress Bar - Now positioned below both elements */}
-                <View style={styles.progressBarContainer}>
-                  <View style={styles.progressBarTrack}>
-                    <Animated.View 
-                      style={[
-                        styles.progressBarFill,
-                        {
-                          width: `${goalPercentage}%`,
-                          transform: [{ scaleX: scaleAnim }]
-                        }
-                      ]} 
-                    />
-                  </View>
-                  <Text style={styles.progressBarText}>
-                    {goalPercentage}% Complete
+            <View style={styles.dailyProgressCard}>
+              {/* Simple Header */}
+              <View style={styles.dailyProgressHeader}>
+                <Text style={styles.dailyProgressTitle}>
+                  Daily Progress
+                </Text>
+                <View style={styles.dailyProgressBadge}>
+                  <Text style={styles.dailyProgressBadgeText}>
+                    {user ? (todayActivity?.activities_completed || 0) : 0}/4
                   </Text>
                 </View>
               </View>
-            </BlurView>
+
+              {/* Clean Progress Circle */}
+              <View style={styles.progressCircleSection}>
+                <View style={styles.progressCircleWrapper}>
+                  <View style={styles.progressCircle}>
+                    <Text style={styles.progressPercentage}>
+                      {goalPercentage}%
+                    </Text>
+                  </View>
+                  <View style={[
+                    styles.progressRing,
+                    { transform: [{ rotate: `${(goalPercentage / 100) * 360}deg` }] }
+                  ]} />
+                </View>
+              </View>
+
+              {/* Simple Streak Display */}
+              <View style={styles.streakSection}>
+                <Text style={styles.streakLabel}>Current Streak</Text>
+                <View style={styles.streakDisplay}>
+                  <Text style={styles.streakEmoji}>🔥</Text>
+                  <Text style={styles.streakNumber}>
+                    {user ? (profile?.current_streak || 0) : 0} days
+                  </Text>
+                </View>
+              </View>
+            </View>
           </Animated.View>
 
-          {/* Enhanced Verse of the Day */}
+          {/* Modern Daily Verse Card */}
           <Animated.View style={[
-            styles.card, 
+            styles.verseCard, 
             { transform: [{ translateY: slideAnim }] }
           ]}>
-            <BlurView intensity={15} style={styles.cardBlurView}>
-              <View
-                style={[
-                  styles.cardGradient,
-                  { padding: getResponsiveValue(24, 28, 32) }
-                ]}
-              >
-                <View style={[
-                  styles.cardHeader,
-                  {
-                    flexDirection: 'row',
-                    alignItems: 'flex-start',
-                    gap: getResponsiveValue(16, 20, 24),
-                    marginBottom: 20,
-                  }
-                ]}>
-                  <Animated.View style={[
-                    styles.verseIconContainer,
-                    { transform: [{ scale: pulseAnim }] }
-                  ]}>
-                    <View
-                      style={[
-                        styles.quoteIcon,
-                        {
-                          width: getResponsiveValue(56, 64, 72),
-                          height: getResponsiveValue(56, 64, 72),
-                          borderRadius: getResponsiveValue(28, 32, 36)
-                        }
-                      ]}
-                    >
-                      <BookOpen size={getResponsiveValue(24, 28, 32)} color="white" />
-                    </View>
-                  </Animated.View>
-                  
-                  <View style={{ flex: 1 }}>
-                    <Text style={[
-                      styles.verseTitle,
-                      { fontSize: getResponsiveFontSize(20, 22, 24) }
-                    ]}>
-                      Verse of the Day
-                    </Text>
-                    {formatVerseReference(verseLoading ? 'Loading...' : (dailyVerse?.reference || 'Jeremiah 29:11'))}
-                  </View>
+            <View style={styles.verseCardGradient}>
+              {/* Simple Header */}
+              <View style={styles.verseHeader}>
+                <View style={styles.verseBadge}>
+                  <BookOpen size={20} color="#3B82F6" />
+                  <Text style={styles.verseBadgeText}>Daily Verse</Text>
                 </View>
-                
-                <View style={styles.bibleTextContainer}>
-                  {verseLoading ? (
-                    <Text style={[
-                      styles.verseText,
-                      { fontSize: getResponsiveFontSize(16, 18, 20) }
-                    ]}>
-                      Loading today's verse...
-                    </Text>
-                  ) : (
-                    formatBibleText(dailyVerse?.text || 'For I know the plans I have for you," declares the Lord, "plans to prosper you and not to harm you, to give you hope and a future.')
-                  )}
-                </View>
-                
-                <View style={[
-                  styles.cardFooter,
-                  {
-                    flexDirection: isTablet ? 'row' : 'column',
-                    alignItems: 'center',
-                    gap: getResponsiveValue(16, 20, 24),
-                    marginTop: 20,
-                  }
-                ]}>
-                  <TouchableOpacity 
-                    style={styles.readButton}
-                    onPress={() => router.push('/(tabs)/bible')}
-                  >
-                    <View
-                      style={[
-                        styles.readButtonGradient,
-                        {
-                          paddingHorizontal: getResponsiveValue(24, 28, 32),
-                          paddingVertical: getResponsiveValue(14, 16, 18)
-                        }
-                      ]}
-                    >
-                      <BookOpen size={16} color="white" />
-                      <Text style={styles.readButtonText}>Read Context</Text>
-                    </View>
-                  </TouchableOpacity>
-                  
-                  <View style={styles.readTime}>
-                    <Clock size={getResponsiveValue(16, 18, 20)} color="#374151" />
-                    <Text style={styles.readTimeText}>Daily verse</Text>
-                  </View>
-                </View>
+                <Text style={styles.verseDate}>
+                  {new Date().toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric' 
+                  })}
+                </Text>
               </View>
-            </BlurView>
+
+              {/* Verse Reference */}
+              <View style={styles.verseReferenceContainer}>
+                <Text style={styles.verseReferenceText}>
+                  {verseLoading ? 'Loading...' : (dailyVerse?.reference || 'Jeremiah 29:11')}
+                </Text>
+              </View>
+              
+              {/* Verse Content */}
+              <View style={styles.verseContentContainer}>
+                {verseLoading ? (
+                  <View style={styles.verseLoadingContainer}>
+                    <ActivityIndicator size="small" color="#3B82F6" />
+                    <Text style={styles.verseLoadingText}>Loading today's verse...</Text>
+                  </View>
+                ) : (
+                  <Text style={styles.verseContentText}>
+                    {dailyVerse?.text || 'For I know the plans I have for you," declares the Lord, "plans to prosper you and not to harm you, to give you hope and a future.'}
+                  </Text>
+                )}
+              </View>
+              
+              {/* Simple Action Button */}
+              <TouchableOpacity 
+                style={styles.verseReadButton}
+                onPress={() => router.push('/(tabs)/bible')}
+              >
+                <Text style={styles.verseReadButtonText}>Read Full Chapter</Text>
+                <ArrowRight size={16} color="#3B82F6" />
+              </TouchableOpacity>
+            </View>
           </Animated.View>
 
           {/* Enhanced Quick Actions */}
@@ -739,8 +559,9 @@ export default function HomeScreen() {
               {
                 flexDirection: 'row',
                 flexWrap: 'wrap',
-                gap: getResponsiveValue(16, 20, 24),
-                justifyContent: 'space-between',
+                gap: getResponsiveValue(12, 16, 20),
+                justifyContent: 'center',
+                paddingHorizontal: getResponsiveValue(8, 12, 16),
               }
             ]}>
               {[
@@ -782,7 +603,7 @@ export default function HomeScreen() {
                 {
                   icon: <Bot size={24} color="white" />,
                   title: "AI Bible Chat",
-                  subtitle: "Ask Bible questions",
+                  subtitle: "Ask Bible",
                   color: '#8B5CF6',
                   route: '/ai-bible-chat'
                 }
@@ -866,7 +687,7 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: Spacing.lg,
-    paddingBottom: 140, // Space for floating tab bar
+    paddingBottom: 40, // Space for floating tab bar
   },
   
   // Top Navigation Bar
@@ -1001,164 +822,8 @@ const styles = StyleSheet.create({
   },
 
   
-  // Enhanced Daily Goal
-  dailyGoalContainer: {
-    marginBottom: 32,
-  },
-  goalBlurView: {
-    borderRadius: BorderRadius['3xl'],
-    overflow: 'hidden',
-  },
-  goalCard: {
-    borderRadius: BorderRadius['3xl'],
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.3)',
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
-    ...Shadows.xl,
-  },
-  goalHeader: {
-    alignItems: 'center',
-    marginBottom: 16,
-  },
-  dailyGoalTitle: {
-    fontWeight: '800',
-    color: '#1F2937',
-    marginBottom: 6,
-    letterSpacing: Typography.letterSpacing.tight,
-    flexShrink: 1,
-    textAlign: 'center',
-    textShadowColor: 'rgba(255, 255, 255, 0.8)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
-  },
-  dailyGoalSubtitle: {
-    color: '#374151',
-    marginBottom: 12,
-    fontWeight: '600',
-    flexShrink: 1,
-    textAlign: 'center',
-  },
-  progressContainer: {
-    marginBottom: 20,
-    flexWrap: 'wrap',
-  },
-  progressWrapper: {
-    position: 'relative',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modernProgressWrapper: {
-    position: 'relative',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  modernProgressCircle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#3B82F6',
-    ...Shadows.lg,
-  },
-  innerProgressCircle: {
-    backgroundColor: 'white',
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...Shadows.sm,
-  },
-  modernProgressText: {
-    fontWeight: '800',
-    color: '#333',
-    textShadowColor: 'rgba(255, 255, 255, 0.8)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 1,
-  },
-  modernProgressLabel: {
-    color: '#666',
-    fontWeight: '600',
-  },
-  progressGlow: {
-    position: 'absolute',
-    backgroundColor: 'rgba(255, 215, 0, 0.3)',
-    zIndex: -1,
-  },
-  progressRingContainer: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  progressRing: {
-    position: 'absolute',
-    borderWidth: 4,
-    borderColor: 'rgba(255, 255, 255, 0.3)',
-    borderRadius: 100,
-  },
-  progressRingTrack: {
-    borderWidth: 4,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: 100,
-  },
-  progressRingFill: {
-    position: 'absolute',
-    borderWidth: 4,
-    borderColor: 'rgba(59, 130, 246, 0.8)',
-    borderRadius: 100,
-    borderTopColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderBottomColor: 'transparent',
-    transform: [{ rotate: '0deg' }],
-  },
-  // Progress Bar
-  progressBarContainer: {
-    alignItems: 'center',
-    marginTop: 24,
-  },
-  progressBarTrack: {
-    width: '100%',
-    height: 8,
-    backgroundColor: '#E5E7EB',
-    borderRadius: 4,
-    marginBottom: 8,
-  },
-  progressBarFill: {
-    height: '100%',
-    backgroundColor: '#3B82F6',
-    borderRadius: 4,
-  },
-  progressBarText: {
-    fontSize: 14,
-    color: '#374151',
-    fontWeight: '600',
-  },
-  streakContainer: {
-    alignItems: 'center',
-    marginTop: 16,
-  },
-  streakBadge: {
-    alignItems: 'center',
-    backgroundColor: '#FF6B6B',
-    shadowColor: '#FF6B6B',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.4,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  streakGradient: {
-    color: '#6B7280',
-  },
-  streakEmoji: {
-    marginBottom: 4,
-  },
-  streakNumber: {
-    fontWeight: '800',
-    color: 'white',
-    marginBottom: 2,
-    textShadowColor: 'rgba(0, 0, 0, 0.3)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
-  },
-  streakText: {
-    color: 'rgba(255, 255, 255, 0.9)',
-    fontWeight: '600',
-  },
+
+
   
   // Enhanced Cards
   card: {
@@ -1183,92 +848,118 @@ const styles = StyleSheet.create({
   
   // Verse Card
   verseCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+    marginBottom: 32,
+    marginHorizontal: 20,
   },
-  verseIconContainer: {
-    shadowColor: '#667eea',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.4,
-    shadowRadius: 12,
+  verseCardGradient: {
+    backgroundColor: 'white',
+    borderRadius: 24,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(0, 0, 0, 0.05)',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 24,
+    elevation: 4,
   },
-  quoteIcon: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#3B82F6',
-    shadowColor: '#667eea',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 8,
-  },
-  verseTitle: {
-    fontWeight: Typography.weights.bold as any,
-    color: '#1F2937',
-    marginBottom: Spacing.xs,
-    letterSpacing: Typography.letterSpacing.tight,
-    flexShrink: 1,
-    textShadowColor: 'rgba(255, 255, 255, 0.5)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 2,
-  },
-  verseReference: {
-    color: '#374151',
-    fontWeight: Typography.weights.semiBold as any,
-    flexShrink: 1,
-  },
-  verseText: {
-    lineHeight: Typography.sizes.lg * Typography.lineHeights.relaxed,
-    color: '#374151',
-    marginBottom: Spacing['3xl'],
-    fontStyle: 'italic',
-    fontWeight: Typography.weights.medium as any,
-    letterSpacing: Typography.letterSpacing.normal,
-    textShadowColor: 'rgba(255, 255, 255, 0.3)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 1,
-  },
-  cardFooter: {
+  verseHeader: {
+    flexDirection: 'row',
     justifyContent: 'space-between',
-    flexWrap: 'wrap',
+    alignItems: 'center',
+    marginBottom: 20,
   },
-  readButton: {
-    borderRadius: 20,
-    overflow: 'hidden',
-    shadowColor: '#667eea',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.4,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  readButtonGradient: {
+  verseBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#3B82F6',
-    paddingHorizontal: 16,
+  },
+  verseBadgeText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#3B82F6',
+  },
+  verseDate: {
+    fontSize: 14,
+    color: '#6B7280',
+    fontWeight: '500',
+  },
+  verseReferenceContainer: {
+    marginBottom: 16,
+  },
+  verseReferenceText: {
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#1F2937',
+    textAlign: 'center',
+  },
+  verseContentContainer: {
+    marginBottom: 24,
+  },
+  verseLoadingContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 20,
+  },
+  verseLoadingText: {
+    fontSize: 16,
+    color: '#374151',
+    fontWeight: '600',
+  },
+  verseContentText: {
+    fontSize: 16,
+    color: '#374151',
+    lineHeight: 24,
+    textAlign: 'center',
+    fontStyle: 'italic',
+  },
+  verseFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  verseReadButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
     paddingVertical: 12,
+    paddingHorizontal: 20,
+    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.2)',
+  },
+  verseReadButtonGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
     borderRadius: 12,
   },
-  readButtonText: {
-    color: 'white',
-    fontSize: 14,
-    fontWeight: '700',
-    textShadowColor: 'rgba(0, 0, 0, 0.2)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 1,
+  verseReadButtonText: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#3B82F6',
   },
-  readTime: {
+  verseStats: {
+    flexDirection: 'row',
+    gap: 16,
+  },
+  verseStat: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: '#F3F4F6',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 16,
   },
-  readTimeText: {
+  verseStatText: {
     fontSize: 12,
-    color: '#374151',
-    fontWeight: '500',
+    color: '#6B7280',
+    fontWeight: '600',
   },
   
   // Enhanced Section Headers
@@ -1289,12 +980,13 @@ const styles = StyleSheet.create({
   
   // Enhanced Quick Actions
   quickActionsContainer: {
-    marginBottom: 32,
+    marginBottom: 40,
+    paddingHorizontal: 8,
   },
   quickActionsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
   },
   quickActionCard: {
     borderRadius: 20,
@@ -1347,7 +1039,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
   },
   bottomSpacing: {
-    height: 100,
+    height: 30,
   },
   
   // Modern Verse Reference Styling
@@ -1440,5 +1132,127 @@ const styles = StyleSheet.create({
   bibleTextContainer: {
     paddingHorizontal: 0,
     marginBottom: 16,
+  },
+
+  // Modernized Daily Progress Section
+  dailyProgressContainer: {
+    marginBottom: 32,
+  },
+  dailyProgressCard: {
+    backgroundColor: 'white',
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(0, 0, 0, 0.05)',
+    padding: 24,
+    marginBottom: 32,
+    marginHorizontal: 20,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.08,
+    shadowRadius: 24,
+    elevation: 4,
+  },
+  dailyProgressHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  dailyProgressTitle: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: '#1F2937',
+    marginBottom: 6,
+    letterSpacing: Typography.letterSpacing.tight,
+    flexShrink: 1,
+    textShadowColor: 'rgba(255, 255, 255, 0.8)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
+  },
+  dailyProgressBadge: {
+    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(59, 130, 246, 0.2)',
+  },
+  dailyProgressBadgeText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#3B82F6',
+    textShadowColor: 'rgba(255, 255, 255, 0.8)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 1,
+  },
+  progressCircleSection: {
+    alignItems: 'center',
+    marginBottom: 24,
+  },
+  progressCircleWrapper: {
+    position: 'relative',
+    width: 160,
+    height: 160,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  progressCircle: {
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+    borderRadius: 100,
+    backgroundColor: 'white',
+    ...Shadows.lg,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  progressRing: {
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+    borderWidth: 4,
+    borderColor: 'rgba(59, 130, 246, 0.1)',
+    borderRadius: 100,
+    borderTopColor: 'transparent',
+    borderRightColor: 'transparent',
+    borderBottomColor: 'transparent',
+    transform: [{ rotate: '0deg' }],
+  },
+  progressPercentage: {
+    fontSize: 36,
+    fontWeight: '800',
+    color: '#3B82F6',
+    textShadowColor: 'rgba(255, 255, 255, 0.8)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
+  },
+
+  streakSection: {
+    alignItems: 'center',
+  },
+  streakLabel: {
+    fontSize: 16,
+    color: '#374151',
+    fontWeight: '600',
+    marginBottom: 8,
+    textShadowColor: 'rgba(255, 255, 255, 0.6)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 1,
+  },
+  streakDisplay: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  streakEmoji: {
+    fontSize: 32,
+  },
+  streakNumber: {
+    fontSize: 24,
+    fontWeight: '800',
+    color: 'white',
+    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
   },
 });

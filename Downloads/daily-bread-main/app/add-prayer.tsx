@@ -153,7 +153,11 @@ export default function AddPrayerScreen() {
       <TouchableOpacity
         key={cat.value}
         style={[styles.categoryOption, isSelected && styles.selectedCategory]}
-        onPress={() => setCategory(cat.value)}
+        onPress={() => {
+          console.log('Category selected:', cat.value); // Debug log
+          setCategory(cat.value);
+        }}
+        activeOpacity={0.7}
       >
         <View style={[styles.categoryIcon, { backgroundColor: cat.color }]}>
           <Icon size={20} color="white" />
@@ -161,6 +165,11 @@ export default function AddPrayerScreen() {
         <Text style={[styles.categoryLabel, isSelected && styles.selectedCategoryText]}>
           {cat.label}
         </Text>
+        {isSelected && (
+          <View style={styles.categoryCheckmark}>
+            <Text style={styles.checkmarkText}>✓</Text>
+          </View>
+        )}
       </TouchableOpacity>
     );
   };
@@ -193,7 +202,14 @@ export default function AddPrayerScreen() {
         colors={['#E8F5E8', '#F0F8F0', '#F8FDF8']}
         style={styles.gradient}
       >
-        <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
+        <ScrollView 
+          style={styles.scrollView} 
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={true}
+          keyboardShouldPersistTaps="handled"
+          nestedScrollEnabled={true}
+          bounces={true}
+        >
           {/* Header */}
           <View style={styles.header}>
             <TouchableOpacity 
@@ -385,6 +401,9 @@ export default function AddPrayerScreen() {
                 </Text>
               </LinearGradient>
             </TouchableOpacity>
+            
+            {/* Bottom spacing for better scrolling */}
+            <View style={styles.bottomSpacing} />
           </View>
         </ScrollView>
       </LinearGradient>
@@ -402,7 +421,11 @@ const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingBottom: 120, // Space for floating tab bar
+    marginBottom: 0,
+  },
+  scrollContent: {
+    paddingBottom: 160, // Increased space for floating tab bar
+    flexGrow: 1,
   },
   header: {
     flexDirection: 'row',
@@ -565,7 +588,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   bottomSpacing: {
-    height: 100,
+    height: 140, // Increased height to ensure content scrolls above bottom menu
   },
   submitContainer: {
     padding: 20,
@@ -642,8 +665,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#F3F4F6',
     borderRadius: 12,
-    padding: 12,
-    gap: 10,
+    padding: 16,
+    gap: 12,
+    minHeight: 56,
+    position: 'relative',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.05,
+    shadowRadius: 2,
+    elevation: 2,
   },
   categoryIcon: {
     width: 40,
@@ -660,7 +690,12 @@ const styles = StyleSheet.create({
   selectedCategory: {
     backgroundColor: '#E0E7FF',
     borderColor: '#667eea',
-    borderWidth: 2,
+    borderWidth: 3,
+    shadowColor: '#667eea',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 4,
   },
   selectedCategoryText: {
     color: '#667eea',
@@ -814,5 +849,23 @@ const styles = StyleSheet.create({
   templateDescription: {
     fontSize: 12,
     color: '#6B7280',
+  },
+  categoryCheckmark: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    backgroundColor: '#10B981',
+    borderRadius: 10,
+    width: 20,
+    height: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: 'white',
+  },
+  checkmarkText: {
+    color: 'white',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
 });

@@ -8,12 +8,8 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        tabBarShowLabel: false,
         tabBarStyle: {
-          position: 'absolute',
-          bottom: 32,
-          left: 24,
-          right: 24,
-          height: 80,
           backgroundColor: 'white',
           borderRadius: BorderRadius['4xl'],
           borderTopWidth: 0,
@@ -23,15 +19,14 @@ export default function TabLayout() {
           paddingBottom: 16,
           paddingTop: 16,
           paddingHorizontal: 12,
+          position: 'absolute',
+          bottom: 20,
+          left: 20,
+          right: 20,
+          height: 80,
         },
-        tabBarActiveTintColor: Colors.primary[600],
-        tabBarInactiveTintColor: Colors.neutral[400],
-        tabBarLabelStyle: {
-          fontSize: 12,
-          fontWeight: '600',
-          marginTop: 6,
-          letterSpacing: 0.2,
-        },
+        tabBarActiveTintColor: '#1F2937', // Dark color for active tabs
+        tabBarInactiveTintColor: '#6B7280', // Dark color for inactive tabs
         tabBarIconStyle: {
           marginTop: 4,
         },

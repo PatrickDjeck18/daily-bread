@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import NetInfo from '@react-native-community/netinfo';
 
 // Local storage keys
 const STORAGE_KEYS = {
@@ -8,25 +10,20 @@ const STORAGE_KEYS = {
   RECENT_CHAPTERS: 'bible_recent_chapters',
 };
 
-// Local storage helper functions
-const getFromStorage = (key: string) => {
+// Local storage helper functions using AsyncStorage
+const getFromStorage = async (key: string) => {
   try {
-    if (typeof window !== 'undefined') {
-      const item = localStorage.getItem(key);
-      return item ? JSON.parse(item) : null;
-    }
-    return null;
+    const item = await AsyncStorage.getItem(key);
+    return item ? JSON.parse(item) : null;
   } catch (error) {
     console.error('Error reading from storage:', error);
     return null;
   }
 };
 
-const setToStorage = (key: string, value: any) => {
+const setToStorage = async (key: string, value: any) => {
   try {
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(key, JSON.stringify(value));
-    }
+    await AsyncStorage.setItem(key, JSON.stringify(value));
   } catch (error) {
     console.error('Error writing to storage:', error);
   }
@@ -167,11 +164,11 @@ export function useBibleAPI() {
 
   // Load data from storage on mount
   useEffect(() => {
-    const loadStoredData = () => {
-      const storedBookmarks = getFromStorage(STORAGE_KEYS.BOOKMARKS);
-      const storedProgress = getFromStorage(STORAGE_KEYS.READING_PROGRESS);
-      const storedCache = getFromStorage(STORAGE_KEYS.CACHED_PASSAGES);
-      const storedRecent = getFromStorage(STORAGE_KEYS.RECENT_CHAPTERS);
+    const loadStoredData = async () => {
+      const storedBookmarks = await getFromStorage(STORAGE_KEYS.BOOKMARKS);
+      const storedProgress = await getFromStorage(STORAGE_KEYS.READING_PROGRESS);
+      const storedCache = await getFromStorage(STORAGE_KEYS.CACHED_PASSAGES);
+      const storedRecent = await getFromStorage(STORAGE_KEYS.RECENT_CHAPTERS);
       
       if (storedBookmarks) setBookmarks(storedBookmarks);
       if (storedProgress) setReadingProgress(storedProgress);
@@ -222,17 +219,18 @@ export function useBibleAPI() {
 
   // Check online status
   useEffect(() => {
-    const checkOnlineStatus = () => {
-      setIsOnline(navigator.onLine);
+    const checkOnlineStatus = async () => {
+      const netInfo = await NetInfo.fetch();
+      setIsOnline(netInfo.isConnected || false);
     };
 
-    window.addEventListener('online', checkOnlineStatus);
-    window.addEventListener('offline', checkOnlineStatus);
     checkOnlineStatus();
+    const unsubscribe = NetInfo.addEventListener((netInfo: any) => {
+      setIsOnline(netInfo.isConnected || false);
+    });
 
     return () => {
-      window.removeEventListener('online', checkOnlineStatus);
-      window.removeEventListener('offline', checkOnlineStatus);
+      unsubscribe();
     };
   }, []);
 
@@ -295,7 +293,7 @@ export function useBibleAPI() {
       };
     }
     
-    if (!navigator.onLine) {
+    if (!isOnline) {
       return {
         code: 'OFFLINE',
         message: 'You\'re currently offline.',
@@ -745,7 +743,7 @@ export function useBibleAPI() {
   };
 
   // Clear cache for old passages (older than 7 days)
-  const clearOldCache = () => {
+  const clearOldCache = async () => {
     const now = Date.now();
     const sevenDaysAgo = 7 * 24 * 60 * 60 * 1000;
     

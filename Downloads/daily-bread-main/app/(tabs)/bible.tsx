@@ -1195,7 +1195,69 @@ export default function BibleScreen() {
     }
 
     return (
-      <ScrollView style={styles.verseContainer} showsVerticalScrollIndicator={false}>
+      <>
+        {/* Reading Controls - Positioned where search bar was */}
+        <LinearGradient
+          colors={[Colors.glass.cardDark, Colors.glass.card]}
+          style={styles.readingControlsTop}
+        >
+          {/* Compact Mobile Controls */}
+          <View style={styles.mobileControlsRow}>
+            {/* Font Size Controls */}
+            <View style={styles.mobileControlSection}>
+              <Text style={styles.mobileControlTitle}>Font Size</Text>
+              <View style={styles.mobileFontControls}>
+                <TouchableOpacity 
+                  style={styles.mobileControlButton}
+                  onPress={() => setFontSize(Math.max(14, fontSize - 2))}
+                >
+                  <Minus size={16} color={Colors.neutral[600]} />
+                </TouchableOpacity>
+                <Text style={styles.mobileFontSizeText}>{fontSize}px</Text>
+                <TouchableOpacity 
+                  style={styles.mobileControlButton}
+                  onPress={() => setFontSize(Math.min(32, fontSize + 2))}
+                >
+                  <Plus size={16} color={Colors.neutral[600]} />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Audio Controls */}
+            <View style={styles.mobileControlSection}>
+              <Text style={styles.mobileControlTitle}>Audio</Text>
+              <View style={styles.mobileAudioControls}>
+                <TouchableOpacity 
+                  style={[styles.mobileAudioButton, isPlaying && styles.mobileAudioButtonActive]}
+                  onPress={handlePlayAudio}
+                >
+                  {isPlaying ? (
+                    <Pause size={20} color="white" />
+                  ) : (
+                    <Play size={20} color="white" />
+                  )}
+                </TouchableOpacity>
+                <View style={styles.mobileRateControls}>
+                  <TouchableOpacity 
+                    style={styles.mobileRateButton}
+                    onPress={() => adjustSpeechRate(speechRate - 0.1)}
+                  >
+                    <Text style={styles.mobileRateText}>−</Text>
+                  </TouchableOpacity>
+                  <Text style={styles.mobileRateText}>{speechRate}x</Text>
+                  <TouchableOpacity 
+                    style={styles.mobileRateButton}
+                    onPress={() => adjustSpeechRate(speechRate + 0.1)}
+                  >
+                    <Text style={styles.mobileRateText}>+</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          </View>
+        </LinearGradient>
+
+        <ScrollView style={styles.verseContainer} showsVerticalScrollIndicator={false}>
         <LinearGradient
           colors={[Colors.glass.cardDark, Colors.glass.card]}
           style={styles.verseCard}
@@ -1276,76 +1338,9 @@ export default function BibleScreen() {
           {/* Copyright information removed as it's not available in the current API */}
         </LinearGradient>
 
-        {/* Reading Controls */}
-        <LinearGradient
-          colors={[Colors.glass.cardDark, Colors.glass.card]}
-          style={styles.readingControls}
-        >
-          {/* Font Size Controls */}
-          <View style={styles.controlSection}>
-            <View style={styles.controlSectionHeader}>
-              <Text style={styles.controlSectionTitle}>Font Size</Text>
-              <Text style={styles.controlSectionValue}>{fontSize}px</Text>
-            </View>
-            <View style={styles.fontSizeSlider}>
-              <TouchableOpacity 
-                style={styles.fontSizeButton}
-                onPress={() => setFontSize(Math.max(14, fontSize - 2))}
-              >
-                <Minus size={getResponsiveValue(18, 20, 22)} color={Colors.neutral[600]} />
-              </TouchableOpacity>
-              <View style={styles.fontSizeTrack}>
-                <View style={[styles.fontSizeProgress, { width: `${((fontSize - 14) / 10) * 100}%` }]} />
-              </View>
-              <TouchableOpacity 
-                style={styles.fontSizeButton}
-                onPress={() => setFontSize(Math.min(32, fontSize + 2))}
-              >
-                <Plus size={getResponsiveValue(18, 20, 22)} color={Colors.neutral[600]} />
-              </TouchableOpacity>
-            </View>
-          </View>
 
-          {/* Audio Controls */}
-          <View style={styles.controlSection}>
-            <View style={styles.controlSectionHeader}>
-              <Text style={styles.controlSectionTitle}>Audio Playback</Text>
-              <Text style={styles.controlSectionValue}>{speechRate}x</Text>
-            </View>
-            
-            <View style={styles.audioControlsRow}>
-              <TouchableOpacity 
-                style={[styles.audioButton, isPlaying && styles.audioButtonActive]}
-                onPress={handlePlayAudio}
-              >
-                {isPlaying ? (
-                  <Pause size={getResponsiveValue(28, 32, 36)} color="white" />
-                ) : (
-                  <Play size={getResponsiveValue(28, 32, 36)} color="white" />
-                )}
-              </TouchableOpacity>
-              
-              <View style={styles.speechRateControls}>
-                <TouchableOpacity 
-                  style={styles.rateButton}
-                  onPress={() => adjustSpeechRate(speechRate - 0.1)}
-                >
-                  <Text style={styles.rateButtonText}>−</Text>
-                </TouchableOpacity>
-                <Text style={styles.rateDisplay}>{speechRate}x</Text>
-                <TouchableOpacity 
-                  style={styles.rateButton}
-                  onPress={() => adjustSpeechRate(speechRate + 0.1)}
-                >
-                  <Text style={styles.rateButtonText}>+</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-
-
-        </LinearGradient>
-      </ScrollView>
+        </ScrollView>
+      </>
     );
   };
 
@@ -1383,8 +1378,8 @@ export default function BibleScreen() {
         end={{ x: 1, y: 1 }}
       >
         {renderHeader()}
-        {renderSearchBar()}
-        {renderTestamentSelector()}
+        {viewMode === 'books' && renderSearchBar()}
+        {viewMode === 'books' && renderTestamentSelector()}
         
 
 
@@ -1844,6 +1839,90 @@ const styles = StyleSheet.create({
     borderRadius: BorderRadius.xl,
     marginBottom: Spacing.xl,
     ...Shadows.small,
+  },
+  // Reading Controls at Top (where search bar was)
+  readingControlsTop: {
+    flexDirection: 'column',
+    padding: Spacing.md,
+    borderRadius: BorderRadius.xl,
+    marginBottom: Spacing.md,
+    marginHorizontal: Spacing.md,
+    ...Shadows.small,
+    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+  },
+  // Mobile-friendly control styles
+  mobileControlsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: Spacing.md,
+  },
+  mobileControlSection: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  mobileControlTitle: {
+    fontSize: 12,
+    fontWeight: Typography.weights.medium,
+    color: Colors.neutral[600],
+    marginBottom: Spacing.xs,
+    textAlign: 'center',
+  },
+  mobileFontControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing.sm,
+  },
+  mobileControlButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: Colors.neutral[100],
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: Colors.neutral[200],
+  },
+  mobileFontSizeText: {
+    fontSize: 14,
+    fontWeight: Typography.weights.semibold,
+    color: Colors.neutral[700],
+    minWidth: 35,
+    textAlign: 'center',
+  },
+  mobileAudioControls: {
+    alignItems: 'center',
+    gap: Spacing.xs,
+  },
+  mobileAudioButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: Colors.primary[500],
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...Shadows.sm,
+  },
+  mobileAudioButtonActive: {
+    backgroundColor: Colors.success[500],
+  },
+  mobileRateControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  mobileRateButton: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: Colors.neutral[200],
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  mobileRateText: {
+    fontSize: 12,
+    fontWeight: Typography.weights.medium,
+    color: Colors.neutral[700],
   },
   fontControls: {
     alignItems: 'center',

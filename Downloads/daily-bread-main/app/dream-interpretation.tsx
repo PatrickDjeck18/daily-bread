@@ -133,10 +133,9 @@ export default function DreamInterpretationScreen() {
       // Add to local state
       setDreams(prev => [analyzedDream, ...prev]);
       
-      // Reset form
-      setDreamTitle('');
-      setDreamDescription('');
-      setDreamMood('peaceful');
+      // Reset form and close modal properly
+      // setShowNewDreamModal(false); // This line is removed
+      resetForm();
       
       Alert.alert(
         'Dream Analyzed with AI! ✨',
@@ -173,6 +172,23 @@ export default function DreamInterpretationScreen() {
     setDreamDescription('');
     setDreamMood('peaceful');
   };
+
+  // const openNewDreamModal = useCallback(() => { // This function is removed
+  //   console.log('🔴 Opening new dream modal');
+  //   setShowNewDreamModal(true);
+  // }, []);
+
+  // const closeNewDreamModal = useCallback(() => { // This function is removed
+  //   console.log('🔴 Closing new dream modal (temporary)');
+  //   setShowNewDreamModal(false);
+  //   // Don't reset form here to prevent modal from disappearing during typing
+  // }, []);
+
+  // const handleModalClose = useCallback(() => { // This function is removed
+  //   console.log('🔴 Handling modal close (final)');
+  //   setShowNewDreamModal(false);
+  //   resetForm(); // Only reset form when modal is actually closed
+  // }, []);
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
@@ -260,7 +276,7 @@ export default function DreamInterpretationScreen() {
                 style={styles.interpretationBanner}
               >
                 <Sparkles size={16} color="#065F46" />
-                <Text style={styles.interpretationText} numberOfLines={2}>
+                <Text style={styles.interpretationPreviewText} numberOfLines={2}>
                   {dream.interpretation}
                 </Text>
               </LinearGradient>
@@ -298,123 +314,137 @@ export default function DreamInterpretationScreen() {
                 <Trash2 size={24} color="white" />
               </TouchableOpacity>
             </View>
-
-            <ScrollView style={styles.modalContent} showsVerticalScrollIndicator={false}>
+            <ScrollView 
+              style={styles.modalContent}
+              contentContainerStyle={styles.modalContentContainer}
+              showsVerticalScrollIndicator={true}
+              keyboardShouldPersistTaps="handled"
+              nestedScrollEnabled={true}
+              bounces={true}
+            >
               <View style={styles.dreamDetailContent}>
-                <View style={styles.dreamDetailHeader}>
-                  <View style={styles.dreamDetailMeta}>
-                    <Text style={styles.dreamDetailDate}>{formatDate(selectedDream.date)}</Text>
-                    <View style={[styles.dreamDetailMood, { backgroundColor: moods.find(m => m.id === selectedDream.mood)?.color }]}>
-                      <Text style={styles.dreamDetailMoodText}>
-                        {getMoodEmoji(selectedDream.mood)} {selectedDream.mood}
-                      </Text>
-                    </View>
+                <View style={styles.dreamDetailSection}>
+                  <Text style={styles.dreamDetailLabel}>Dream Description</Text>
+                  <Text style={styles.dreamDetailText}>{selectedDream.description}</Text>
+                </View>
+                
+                <View style={styles.dreamDetailSection}>
+                  <Text style={styles.dreamDetailLabel}>Mood</Text>
+                  <View style={styles.dreamDetailMood}>
+                    <Text style={styles.dreamDetailMoodEmoji}>
+                      {getMoodEmoji(selectedDream.mood)}
+                    </Text>
+                    <Text style={styles.dreamDetailMoodText}>
+                      {selectedDream.mood.charAt(0).toUpperCase() + selectedDream.mood.slice(1)}
+                    </Text>
                   </View>
-                  {selectedDream.significance && (
-                    <View style={[styles.dreamDetailSignificance, { backgroundColor: getSignificanceColor(selectedDream.significance) }]}>
-                      <Text style={styles.dreamDetailSignificanceText}>
-                        {selectedDream.significance.toUpperCase()} SIGNIFICANCE
-                      </Text>
-                    </View>
-                  )}
                 </View>
-
-                <View style={styles.dreamDetailDescription}>
-                  <Text style={styles.dreamDetailDescriptionText}>
-                    {selectedDream.description}
-                  </Text>
-                </View>
-
-                {selectedDream.is_analyzed ? (
-                  <>
-                    {selectedDream.interpretation && (
-                      <View style={styles.interpretationSection}>
-                        <Text style={styles.sectionTitle}>Spiritual Interpretation</Text>
-                        <LinearGradient
-                          colors={['rgba(255, 255, 255, 0.2)', 'rgba(255, 255, 255, 0.1)']}
-                          style={styles.interpretationCard}
-                        >
-                          <Text style={styles.interpretationText}>{selectedDream.interpretation}</Text>
-                        </LinearGradient>
-                      </View>
-                    )}
-
-                    {selectedDream.spiritual_meaning && (
-                      <View style={styles.spiritualMeaningSection}>
-                        <Text style={styles.sectionTitle}>Spiritual Meaning</Text>
-                        <LinearGradient
-                          colors={['rgba(255, 255, 255, 0.2)', 'rgba(255, 255, 255, 0.1)']}
-                          style={styles.spiritualMeaningCard}
-                        >
-                          <Text style={styles.spiritualMeaningText}>{selectedDream.spiritual_meaning}</Text>
-                        </LinearGradient>
-                      </View>
-                    )}
-
-                    {selectedDream.biblical_insights && selectedDream.biblical_insights.length > 0 && (
-                      <View style={styles.biblicalInsightsSection}>
-                        <Text style={styles.sectionTitle}>Biblical Insights</Text>
-                        {selectedDream.biblical_insights.map((insight, index) => (
-                          <LinearGradient
-                            key={index}
-                            colors={['rgba(255, 255, 255, 0.2)', 'rgba(255, 255, 255, 0.1)']}
-                            style={styles.biblicalInsightCard}
-                          >
-                            <BookOpen size={16} color="white" />
-                            <Text style={styles.biblicalInsightText}>{insight}</Text>
-                          </LinearGradient>
-                        ))}
-                      </View>
-                    )}
-
-                    {selectedDream.symbols && selectedDream.symbols.length > 0 && (
-                      <View style={styles.symbolsSection}>
-                        <Text style={styles.sectionTitle}>Symbol Analysis</Text>
-                        {selectedDream.symbols.map((symbol, index) => (
-                          <LinearGradient
-                            key={index}
-                            colors={['rgba(255, 255, 255, 0.2)', 'rgba(255, 255, 255, 0.1)']}
-                            style={styles.symbolCard}
-                          >
-                            <Star size={16} color="white" />
-                            <View style={styles.symbolContent}>
-                              <Text style={styles.symbolName}>{symbol.symbol}</Text>
-                              <Text style={styles.symbolMeaning}>{symbol.meaning}</Text>
-                              {symbol.bibleVerse && (
-                                <Text style={styles.symbolVerse}>{symbol.bibleVerse}</Text>
-                              )}
-                            </View>
-                          </LinearGradient>
-                        ))}
-                      </View>
-                    )}
-
-                    {selectedDream.prayer && (
-                      <View style={styles.prayerSection}>
-                        <Text style={styles.sectionTitle}>Prayer</Text>
-                        <LinearGradient
-                          colors={['rgba(255, 255, 255, 0.2)', 'rgba(255, 255, 255, 0.1)']}
-                          style={styles.prayerCard}
-                        >
-                          <Text style={styles.prayerText}>{selectedDream.prayer}</Text>
-                        </LinearGradient>
-                      </View>
-                    )}
-                  </>
-                ) : (
-                  <View style={styles.pendingAnalysis}>
+                
+                {selectedDream.is_analyzed && selectedDream.interpretation && (
+                  <View style={styles.dreamDetailSection}>
+                    <Text style={styles.dreamDetailLabel}>AI Interpretation</Text>
                     <LinearGradient
-                      colors={['rgba(255, 255, 255, 0.1)', 'rgba(255, 255, 255, 0.05)']}
-                      style={styles.pendingAnalysisCard}
+                      colors={['#D1FAE5', '#A7F3D0']}
+                      style={styles.interpretationCard}
                     >
-                      <Moon size={48} color="rgba(255, 255, 255, 0.6)" />
-                      <Text style={styles.pendingAnalysisTitle}>Analysis Pending</Text>
-                      <Text style={styles.pendingAnalysisText}>
-                        Your dream is being analyzed for biblical insights and spiritual meaning.
+                      <View style={styles.interpretationHeader}>
+                        <Sparkles size={20} color="#065F46" />
+                        <Text style={styles.interpretationTitle}>Biblical Analysis</Text>
+                      </View>
+                      <Text style={styles.interpretationContent}>
+                        {selectedDream.interpretation}
                       </Text>
                     </LinearGradient>
                   </View>
                 )}
+                
+                {selectedDream.spiritual_meaning && (
+                  <View style={styles.dreamDetailSection}>
+                    <Text style={styles.dreamDetailLabel}>Spiritual Meaning</Text>
+                    <LinearGradient
+                      colors={['#FEF3C7', '#FDE68A']}
+                      style={styles.spiritualMeaningCard}
+                    >
+                      <View style={styles.spiritualMeaningHeader}>
+                        <Star size={20} color="#D97706" />
+                        <Text style={styles.spiritualMeaningTitle}>Spiritual Insights</Text>
+                      </View>
+                      <Text style={styles.spiritualMeaningContent}>
+                        {selectedDream.spiritual_meaning}
+                      </Text>
+                    </LinearGradient>
+                  </View>
+                )}
+                
+                {selectedDream.biblical_insights && selectedDream.biblical_insights.length > 0 && (
+                  <View style={styles.dreamDetailSection}>
+                    <Text style={styles.dreamDetailLabel}>Biblical Insights</Text>
+                    <View style={styles.biblicalInsightsContainer}>
+                      {selectedDream.biblical_insights.map((insight, index) => (
+                        <View key={index} style={styles.biblicalInsightCard}>
+                          <View style={styles.biblicalInsightIcon}>
+                            <BookOpen size={16} color="#7C3AED" />
+                          </View>
+                          <Text style={styles.biblicalInsightText}>{insight}</Text>
+                        </View>
+                      ))}
+                    </View>
+                  </View>
+                )}
+                
+                {selectedDream.symbols && selectedDream.symbols.length > 0 && (
+                  <View style={styles.dreamDetailSection}>
+                    <Text style={styles.dreamDetailLabel}>Dream Symbols</Text>
+                    <View style={styles.symbolsContainer}>
+                      {selectedDream.symbols.map((symbol, index) => (
+                        <View key={index} style={styles.symbolCard}>
+                          <View style={styles.symbolHeader}>
+                            <Text style={styles.symbolName}>{symbol.symbol}</Text>
+                          </View>
+                          <Text style={styles.symbolMeaning}>{symbol.meaning}</Text>
+                          {symbol.bibleVerse && (
+                            <Text style={styles.symbolVerse}>"{symbol.bibleVerse}"</Text>
+                          )}
+                        </View>
+                      ))}
+                    </View>
+                  </View>
+                )}
+                
+                {selectedDream.prayer && (
+                  <View style={styles.dreamDetailSection}>
+                    <Text style={styles.dreamDetailLabel}>Prayer Guidance</Text>
+                    <LinearGradient
+                      colors={['#DBEAFE', '#BFDBFE']}
+                      style={styles.prayerCard}
+                    >
+                      <View style={styles.prayerHeader}>
+                        <Text style={styles.prayerIcon}>🙏</Text>
+                        <Text style={styles.prayerTitle}>Prayer for This Dream</Text>
+                      </View>
+                      <Text style={styles.prayerContent}>
+                        {selectedDream.prayer}
+                      </Text>
+                    </LinearGradient>
+                  </View>
+                )}
+                
+                {selectedDream.significance && (
+                  <View style={styles.dreamDetailSection}>
+                    <Text style={styles.dreamDetailLabel}>Spiritual Significance</Text>
+                    <View style={[
+                      styles.significanceCard,
+                      { backgroundColor: getSignificanceColor(selectedDream.significance) }
+                    ]}>
+                      <Text style={styles.significanceCardText}>
+                        {selectedDream.significance.toUpperCase()}
+                      </Text>
+                    </View>
+                  </View>
+                )}
+                
+                {/* Additional spacing to ensure content is visible */}
+                <View style={styles.bottomSpacing} />
               </View>
             </ScrollView>
           </LinearGradient>
@@ -422,6 +452,166 @@ export default function DreamInterpretationScreen() {
       )}
     </Modal>
   );
+
+  // const NewDreamModal = () => ( // This component is removed
+  //   <Modal
+  //     visible={showNewDreamModal}
+  //     animationType="slide"
+  //     presentationStyle="pageSheet"
+  //     onRequestClose={handleModalClose}
+  //     transparent={false}
+  //     statusBarTranslucent={true}
+  //   >
+  //     <KeyboardAvoidingView
+  //       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+  //       style={styles.modalContainer}
+  //       keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+  //     >
+  //       <LinearGradient
+  //         colors={Colors.gradients.etherealSunset as any}
+  //         style={styles.modalGradient}
+  //         start={{ x: 0, y: 0 }}
+  //         end={{ x: 1, y: 1 }}
+  //       >
+  //         <View style={styles.modalHeader}>
+  //           <TouchableOpacity onPress={handleModalClose}>
+  //             <ChevronLeft size={24} color="white" />
+  //           </TouchableOpacity>
+  //           <Text style={styles.modalTitle}>Record New Dream</Text>
+  //           <View style={{ width: 24 }} />
+  //         </View>
+          
+  //         <ScrollView 
+  //           style={styles.modalContent}
+  //           showsVerticalScrollIndicator={false}
+  //           keyboardShouldPersistTaps="handled"
+  //           nestedScrollEnabled={true}
+  //           bounces={false}
+  //         >
+  //           <View style={styles.dreamForm}>
+  //             <View style={styles.inputGroup}>
+  //               <Text style={styles.inputLabel}>Dream Title *</Text>
+  //               <TextInput
+  //                 style={[styles.input, dreamTitle.length > 0 && styles.inputFocused]}
+  //                 placeholder="Give your dream a memorable title..."
+  //                 placeholderTextColor="rgba(255, 255, 255, 0.6)"
+  //                 value={dreamTitle}
+  //                 onChangeText={setDreamTitle}
+  //                 maxLength={100}
+  //                 autoCorrect={false}
+  //                 autoCapitalize="words"
+  //                 blurOnSubmit={true}
+  //                 textContentType="none"
+  //               />
+  //               <Text style={styles.charCount}>{dreamTitle.length}/100</Text>
+  //             </View>
+
+  //             <View style={styles.inputGroup}>
+  //               <Text style={styles.inputLabel}>Dream Description *</Text>
+  //               <TextInput
+  //                 style={[styles.input, styles.textArea, dreamDescription.length > 0 && styles.inputFocused]}
+  //                 placeholder="Describe your dream in detail. Include people, places, emotions, and any significant events..."
+  //                 placeholderTextColor="rgba(255, 255, 255, 0.6)"
+  //                 value={dreamDescription}
+  //                 onChangeText={setDreamDescription}
+  //                 multiline
+  //                 numberOfLines={6}
+  //                 textAlignVertical="top"
+  //                 maxLength={1000}
+  //                 autoCorrect={false}
+  //                 autoCapitalize="sentences"
+  //                 blurOnSubmit={true}
+  //                 textContentType="none"
+  //                 scrollEnabled={true}
+  //               />
+  //               <Text style={styles.charCount}>{dreamDescription.length}/1000</Text>
+  //             </View>
+
+  //             <View style={styles.inputGroup}>
+  //               <Text style={styles.inputLabel}>Dream Mood</Text>
+  //               <View style={styles.moodSelector}>
+  //                 {moods.map((mood) => (
+  //                   <TouchableOpacity
+  //                     key={mood.id}
+  //                     style={[
+  //                       styles.moodOption,
+  //                       dreamMood === mood.id && [styles.selectedMoodOption, { backgroundColor: mood.color }]
+  //                     ]}
+  //                     onPress={() => setDreamMood(mood.id as any)}
+  //                   >
+  //                     <Text style={styles.moodOptionEmoji}>{mood.emoji}</Text>
+  //                     <Text style={[
+  //                       styles.moodOptionText,
+  //                       dreamMood === mood.id && styles.selectedMoodOptionText
+  //                     ]}>
+  //                       {mood.label}
+  //                     </Text>
+  //                   </TouchableOpacity>
+  //                 ))}
+  //               </View>
+  //             </View>
+
+  //             {isAnalyzing && (
+  //               <View style={styles.analyzingProgress}>
+  //                 <LinearGradient
+  //                   colors={['rgba(255, 255, 255, 0.2)', 'rgba(255, 255, 255, 0.1)']}
+  //                   style={styles.analyzingProgressCard}
+  //                 >
+  //                   <Animated.View style={[styles.analyzingIcon, { transform: [{ scale: pulseAnim }] }]}>
+  //                     <Sparkles size={24} color="white" />
+  //                   </Animated.View>
+  //                   <Text style={styles.analyzingTitle}>Analyzing Your Dream</Text>
+  //                   <Text style={styles.analyzingSubtitle}>
+  //                     Our AI is examining biblical symbols and spiritual meanings...
+  //                   </Text>
+  //                   <ActivityIndicator size="small" color="white" style={{ marginTop: 16 }} />
+  //                 </LinearGradient>
+  //               </View>
+  //             )}
+
+  //             <TouchableOpacity 
+  //               style={[
+  //                 styles.saveButton,
+  //                 (!dreamTitle.trim() || !dreamDescription.trim()) && styles.saveButtonDisabled,
+  //                 isAnalyzing && styles.saveButtonAnalyzing,
+  //                 (!dreamTitle.trim() || !dreamDescription.trim()) ? null : styles.saveButtonGlow
+  //               ]} 
+  //               onPress={handleAddDream}
+  //               disabled={!dreamTitle.trim() || !dreamDescription.trim() || isAnalyzing}
+  //             >
+  //               <LinearGradient
+  //                 colors={isAnalyzing 
+  //                   ? ['#F59E0B', '#D97706'] 
+  //                   : (!dreamTitle.trim() || !dreamDescription.trim()) 
+  //                     ? ['rgba(255, 255, 255, 0.1)', 'rgba(255, 255, 255, 0.05)']
+  //                     : ['#667eea', '#764ba2']
+  //               }
+  //               start={{ x: 0, y: 0 }}
+  //               end={{ x: 1, y: 1 }}
+  //               style={styles.saveButtonGradient}
+  //             >
+  //               <View style={styles.saveButtonContent}>
+  //                 {isAnalyzing ? (
+  //                   <ActivityIndicator size="small" color="white" />
+  //                 ) : (
+  //                   <Sparkles size={20} color={(!dreamTitle.trim() || !dreamDescription.trim()) ? 'rgba(255, 255, 255, 0.5)' : 'white'} />
+  //                 )}
+  //                 <Text style={[
+  //                   styles.saveButtonText,
+  //                   (!dreamTitle.trim() || !dreamDescription.trim()) && styles.saveButtonTextDisabled
+  //                 ]}>
+  //                   {isAnalyzing ? 'AI Analysis in Progress...' : 
+  //                     (!dreamTitle.trim() || !dreamDescription.trim()) ? 'Fill Required Fields' : 'Analyze with AI'
+  //                   }
+  //                 </Text>
+  //               </View>
+  //             </LinearGradient>
+  //           </View>
+  //         </ScrollView>
+  //       </LinearGradient>
+  //     </KeyboardAvoidingView>
+  //   </Modal>
+  // );
 
   return (
     <KeyboardAvoidingView
@@ -495,7 +685,7 @@ export default function DreamInterpretationScreen() {
             </LinearGradient>
           </Animated.View>
 
-          {/* Dream Entry Form */}
+          {/* Record New Dream Form */}
           <Animated.View style={[styles.dreamFormCard, { transform: [{ scale: scaleAnim }] }]}>
             <LinearGradient
               colors={['rgba(255, 255, 255, 0.1)', 'rgba(255, 255, 255, 0.05)']}
@@ -512,18 +702,16 @@ export default function DreamInterpretationScreen() {
                   <TextInput
                     style={[styles.input, dreamTitle.length > 0 && styles.inputFocused]}
                     placeholder="Give your dream a memorable title..."
-                    placeholderTextColor={Colors.neutral[500]}
+                    placeholderTextColor="rgba(0, 0, 0, 0.6)"
                     value={dreamTitle}
                     onChangeText={setDreamTitle}
                     maxLength={100}
                     autoCorrect={false}
                     autoCapitalize="words"
-                    returnKeyType="next"
-                    blurOnSubmit={false}
+                    blurOnSubmit={true}
                     textContentType="none"
-                    clearButtonMode="while-editing"
                   />
-                  <Text style={styles.charCount}>{dreamTitle.length}/100</Text>
+                  <Text style={styles.charCount}>0/100</Text>
                 </View>
 
                 <View style={styles.inputGroup}>
@@ -531,7 +719,7 @@ export default function DreamInterpretationScreen() {
                   <TextInput
                     style={[styles.input, styles.textArea, dreamDescription.length > 0 && styles.inputFocused]}
                     placeholder="Describe your dream in detail. Include people, places, emotions, and any significant events..."
-                    placeholderTextColor={Colors.neutral[500]}
+                    placeholderTextColor="rgba(0, 0, 0, 0.6)"
                     value={dreamDescription}
                     onChangeText={setDreamDescription}
                     multiline
@@ -540,12 +728,11 @@ export default function DreamInterpretationScreen() {
                     maxLength={1000}
                     autoCorrect={false}
                     autoCapitalize="sentences"
-                    returnKeyType="default"
-                    blurOnSubmit={false}
+                    blurOnSubmit={true}
                     textContentType="none"
                     scrollEnabled={true}
                   />
-                  <Text style={styles.charCount}>{dreamDescription.length}/1000</Text>
+                  <Text style={styles.charCount}>0/1000</Text>
                 </View>
 
                 <View style={styles.inputGroup}>
@@ -606,7 +793,7 @@ export default function DreamInterpretationScreen() {
                       : (!dreamTitle.trim() || !dreamDescription.trim()) 
                         ? ['rgba(255, 255, 255, 0.1)', 'rgba(255, 255, 255, 0.05)']
                         : ['#667eea', '#764ba2']
-                    }
+                  }
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={styles.saveButtonGradient}
@@ -818,6 +1005,9 @@ const styles = StyleSheet.create({
     marginBottom: 24,
   },
   dreamsSectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 16,
   },
   sectionTitle: {
@@ -827,6 +1017,33 @@ const styles = StyleSheet.create({
     textShadowColor: 'rgba(0, 0, 0, 0.3)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
+  },
+  addDreamButton: {
+    borderRadius: 25,
+    overflow: 'hidden',
+    shadowColor: '#667eea',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.3,
+    shadowRadius: 16,
+    elevation: 12,
+    marginTop: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+    transform: [{ scale: 1 }],
+  },
+  addDreamButtonGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    gap: 8,
+  },
+  addDreamButtonText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: '700',
+    letterSpacing: 0.5,
   },
 
   // Empty State
@@ -959,7 +1176,7 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 8,
   },
-  interpretationText: {
+  interpretationPreviewText: {
     fontSize: 16,
     color: '#1F2937',
     lineHeight: 24,
@@ -992,6 +1209,9 @@ const styles = StyleSheet.create({
     paddingTop: 20,
     paddingBottom: 20,
   },
+  modalContentContainer: {
+    paddingBottom: 100, // Add padding at the bottom to prevent content from being cut off
+  },
 
   // Dream Form
   dreamForm: {
@@ -1012,7 +1232,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     fontSize: 16,
-    color: 'white',
+    color: '#1F2937',
     fontWeight: '500',
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.3)',
@@ -1027,7 +1247,7 @@ const styles = StyleSheet.create({
   },
   charCount: {
     fontSize: 12,
-    color: '#6B7280',
+    color: '#374151',
     textAlign: 'right',
   },
 
@@ -1081,10 +1301,16 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   dreamDetailMood: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+  },
+  dreamDetailMoodEmoji: {
+    fontSize: 18,
   },
   dreamDetailMoodText: {
     fontSize: 14,
@@ -1119,11 +1345,28 @@ const styles = StyleSheet.create({
   interpretationCard: {
     borderRadius: 16,
     padding: 20,
+    shadowColor: 'rgba(0, 0, 0, 0.1)',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 4,
   },
-  interpretationText: {
+  interpretationHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  interpretationTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#065F46',
+  },
+  interpretationContent: {
     fontSize: 16,
     color: '#1F2937',
     lineHeight: 24,
+    fontWeight: '500',
   },
   spiritualMeaningSection: {
     gap: 12,
@@ -1131,6 +1374,11 @@ const styles = StyleSheet.create({
   spiritualMeaningCard: {
     borderRadius: 16,
     padding: 20,
+    shadowColor: 'rgba(0, 0, 0, 0.1)',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 4,
   },
   spiritualMeaningText: {
     fontSize: 16,
@@ -1143,6 +1391,7 @@ const styles = StyleSheet.create({
   biblicalInsightCard: {
     flexDirection: 'row',
     alignItems: 'flex-start',
+    backgroundColor: 'rgba(124, 58, 237, 0.1)',
     borderRadius: 16,
     padding: 16,
     gap: 12,
@@ -1152,17 +1401,17 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: '#374151',
     lineHeight: 22,
-    fontWeight: '400',
+    fontWeight: '500',
   },
   symbolsSection: {
     gap: 12,
   },
   symbolCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
     borderRadius: 16,
     padding: 16,
-    gap: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
   },
   symbolContent: {
     flex: 1,
@@ -1171,18 +1420,18 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '700',
     color: '#374151',
-    marginBottom: 4,
   },
   symbolMeaning: {
     fontSize: 14,
     color: '#4B5563',
     lineHeight: 20,
-    marginBottom: 4,
+    marginBottom: 8,
   },
   symbolVerse: {
     fontSize: 12,
     color: '#6B7280',
     fontStyle: 'italic',
+    textAlign: 'center',
   },
   prayerSection: {
     gap: 12,
@@ -1190,6 +1439,11 @@ const styles = StyleSheet.create({
   prayerCard: {
     borderRadius: 16,
     padding: 20,
+    shadowColor: 'rgba(0, 0, 0, 0.1)',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 4,
   },
   prayerText: {
     fontSize: 16,
@@ -1379,5 +1633,184 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     marginBottom: 16,
   },
+
+  // Dream Detail Modal (New)
+  dreamDetailSection: {
+    marginBottom: 24,
+    paddingVertical: 8,
+  },
+  dreamDetailLabel: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#1F2937',
+    marginBottom: 12,
+    textShadowColor: 'rgba(0, 0, 0, 0.1)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
+  },
+  dreamDetailText: {
+    fontSize: 16,
+    color: '#374151',
+    lineHeight: 24,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    padding: 16,
+    borderRadius: 12,
+  },
+  significanceCard: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: 'rgba(0, 0, 0, 0.2)',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 6,
+  },
+  significanceCardText: {
+    fontSize: 14,
+    color: 'white',
+    fontWeight: '800',
+    letterSpacing: 1,
+    textShadowColor: 'rgba(0, 0, 0, 0.3)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2,
+  },
+  interpretationHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 8,
+  },
+  interpretationTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#1F2937',
+  },
+  interpretationContent: {
+    fontSize: 15,
+    color: '#4B5563',
+    lineHeight: 22,
+  },
+
+  // New styles for dream detail modal
+  spiritualMeaningCard: {
+    borderRadius: 16,
+    padding: 20,
+    shadowColor: 'rgba(0, 0, 0, 0.1)',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  spiritualMeaningHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  spiritualMeaningTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#D97706',
+  },
+  spiritualMeaningContent: {
+    fontSize: 16,
+    color: '#1F2937',
+    lineHeight: 24,
+    fontWeight: '500',
+  },
+  biblicalInsightsContainer: {
+    gap: 12,
+  },
+  biblicalInsightCard: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    backgroundColor: 'rgba(124, 58, 237, 0.1)',
+    borderRadius: 16,
+    padding: 16,
+    gap: 12,
+  },
+  biblicalInsightIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(124, 58, 237, 0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  biblicalInsightText: {
+    flex: 1,
+    fontSize: 15,
+    color: '#374151',
+    lineHeight: 22,
+    fontWeight: '500',
+  },
+  symbolsContainer: {
+    gap: 12,
+  },
+  symbolCard: {
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+  },
+  symbolHeader: {
+    backgroundColor: 'rgba(55, 65, 81, 0.1)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  symbolName: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#374151',
+  },
+  symbolMeaning: {
+    fontSize: 14,
+    color: '#4B5563',
+    lineHeight: 20,
+    marginBottom: 8,
+  },
+  symbolVerse: {
+    fontSize: 12,
+    color: '#6B7280',
+    fontStyle: 'italic',
+    textAlign: 'center',
+  },
+  prayerCard: {
+    borderRadius: 16,
+    padding: 20,
+    shadowColor: 'rgba(0, 0, 0, 0.1)',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  prayerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  prayerIcon: {
+    fontSize: 24,
+  },
+  prayerTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#3B82F6',
+  },
+  prayerContent: {
+    fontSize: 16,
+    color: '#1F2937',
+    lineHeight: 24,
+    fontStyle: 'italic',
+  },
+
 
 });

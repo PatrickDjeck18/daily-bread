@@ -240,243 +240,252 @@ export default function PrayerTrackerScreen() {
         </View>
       </View>
 
-      {/* Filters */}
-      <View style={styles.filtersContainer}>
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search prayers..."
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-          placeholderTextColor="#9CA3AF"
-        />
-        
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll}>
-          {[
-            { value: 'all', label: 'All', count: prayers.length },
-            { value: 'active', label: 'Active', count: prayers.filter(p => p.status === 'active').length },
-            { value: 'answered', label: 'Answered', count: prayers.filter(p => p.status === 'answered').length },
-            { value: 'paused', label: 'Paused', count: prayers.filter(p => p.status === 'paused').length },
-          ].map((filter) => (
-            <TouchableOpacity
-              key={filter.value}
-              style={[
-                styles.filterOption,
-                selectedStatus === filter.value && styles.selectedFilter
-              ]}
-              onPress={() => setSelectedStatus(filter.value as any)}
-            >
-              <Text style={[
-                styles.filterOptionText,
-                selectedStatus === filter.value && styles.selectedFilterText
-              ]}>
-                {filter.label} ({filter.count})
-              </Text>
-            </TouchableOpacity>
-          ))}
-        </ScrollView>
-      </View>
-
-      {/* Add Prayer Form */}
-      {showAddForm && (
-        <View style={styles.addFormContainer}>
-          <View style={styles.formGradient}>
-            <Text style={styles.formTitle}>Add New Prayer</Text>
-            
-            <TextInput
-              style={styles.input}
-              placeholder="Prayer title"
-              value={title}
-              onChangeText={setTitle}
-              placeholderTextColor="#9CA3AF"
-            />
-            
-            <TextInput
-              style={[styles.input, styles.textArea]}
-              placeholder="Description (optional)"
-              value={description}
-              onChangeText={setDescription}
-              multiline
-              numberOfLines={3}
-              placeholderTextColor="#9CA3AF"
-            />
-            
-            <Text style={styles.sectionLabel}>Category</Text>
-            <View style={styles.categoryGrid}>
-              {categories.map((category) => (
-                <TouchableOpacity
-                  key={category.id}
-                  style={[
-                    styles.categoryButton,
-                    formCategory === category.id && styles.categoryButtonSelected
-                  ]}
-                  onPress={() => setFormCategory(category.id)}
-                >
-                  <Text style={styles.categoryIcon}>{category.icon}</Text>
-                  <Text style={styles.categoryLabel}>{category.label}</Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            
-            <Text style={styles.sectionLabel}>Priority</Text>
-            <View style={styles.priorityGrid}>
-              {priorities.map((priority) => (
-                <TouchableOpacity
-                  key={priority.id}
-                  style={[
-                    styles.priorityButton,
-                    formPriority === priority.id && styles.priorityButtonSelected,
-                    { borderColor: priority.color }
-                  ]}
-                  onPress={() => setFormPriority(priority.id)}
-                >
-                  <Text style={[styles.priorityLabel, { color: priority.color }]}>
-                    {priority.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-            
-            <View style={styles.formButtons}>
+      {/* Main Scrollable Content */}
+      <ScrollView 
+        style={styles.mainScrollView}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        nestedScrollEnabled={true}
+        bounces={true}
+      >
+        {/* Filters */}
+        <View style={styles.filtersContainer}>
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search prayers..."
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            placeholderTextColor="#9CA3AF"
+          />
+          
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterScroll}>
+            {[
+              { value: 'all', label: 'All', count: prayers.length },
+              { value: 'active', label: 'Active', count: prayers.filter(p => p.status === 'active').length },
+              { value: 'answered', label: 'Answered', count: prayers.filter(p => p.status === 'answered').length },
+              { value: 'paused', label: 'Paused', count: prayers.filter(p => p.status === 'paused').length },
+            ].map((filter) => (
               <TouchableOpacity
-                style={styles.cancelButton}
-                onPress={() => setShowAddForm(false)}
+                key={filter.value}
+                style={[
+                  styles.filterOption,
+                  selectedStatus === filter.value && styles.selectedFilter
+                ]}
+                onPress={() => setSelectedStatus(filter.value as any)}
               >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
+                <Text style={[
+                  styles.filterOptionText,
+                  selectedStatus === filter.value && styles.selectedFilterText
+                ]}>
+                  {filter.label} ({filter.count})
+                </Text>
               </TouchableOpacity>
+            ))}
+          </ScrollView>
+        </View>
+
+        {/* Add Prayer Form */}
+        {showAddForm && (
+          <View style={styles.addFormContainer}>
+            <View style={styles.formGradient}>
+              <Text style={styles.formTitle}>Add New Prayer</Text>
               
-              <TouchableOpacity
-                style={[styles.addButton, !title.trim() && styles.addButtonDisabled]}
-                onPress={addPrayer}
-                disabled={!title.trim() || loading}
-              >
-                <View style={styles.addButtonGradient}>
-                  <Plus size={20} color="white" style={{ marginRight: 8 }} />
-                  <Text style={styles.addButtonText}>
-                    {loading ? 'Adding...' : 'Add Prayer'}
-                  </Text>
-                </View>
-              </TouchableOpacity>
+              <TextInput
+                style={styles.input}
+                placeholder="Prayer title"
+                value={title}
+                onChangeText={setTitle}
+                placeholderTextColor="#9CA3AF"
+              />
+              
+              <TextInput
+                style={[styles.input, styles.textArea]}
+                placeholder="Description (optional)"
+                value={description}
+                onChangeText={setDescription}
+                multiline
+                numberOfLines={3}
+                placeholderTextColor="#9CA3AF"
+              />
+              
+              <Text style={styles.sectionLabel}>Category</Text>
+              <View style={styles.categoryGrid}>
+                {categories.map((category) => (
+                  <TouchableOpacity
+                    key={category.id}
+                    style={[
+                      styles.categoryButton,
+                      formCategory === category.id && styles.categoryButtonSelected
+                    ]}
+                    onPress={() => setFormCategory(category.id)}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.categoryIcon}>{category.icon}</Text>
+                    <Text style={[
+                      styles.categoryLabel,
+                      formCategory === category.id && styles.categoryLabelSelected
+                    ]}>
+                      {category.label}
+                    </Text>
+                    {formCategory === category.id && (
+                      <View style={styles.selectedIndicator}>
+                        <Text style={styles.selectedIndicatorText}>✓</Text>
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                ))}
+              </View>
+              
+              <Text style={styles.sectionLabel}>Priority</Text>
+              <View style={styles.priorityGrid}>
+                {priorities.map((priority) => (
+                  <TouchableOpacity
+                    key={priority.id}
+                    style={[
+                      styles.priorityButton,
+                      formPriority === priority.id && styles.priorityButtonSelected,
+                      { borderColor: priority.color }
+                    ]}
+                    onPress={() => setFormPriority(priority.id)}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={[styles.priorityLabel, { color: priority.color }]}>
+                      {priority.label}
+                    </Text>
+                    {formPriority === priority.id && (
+                      <View style={styles.selectedIndicator}>
+                        <Text style={styles.selectedIndicatorText}>✓</Text>
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                ))}
+              </View>
+              
+              <View style={styles.formButtons}>
+                <TouchableOpacity
+                  style={styles.cancelButton}
+                  onPress={() => setShowAddForm(false)}
+                >
+                  <Text style={styles.cancelButtonText}>Cancel</Text>
+                </TouchableOpacity>
+                
+                <TouchableOpacity
+                  style={[styles.addButton, !title.trim() && styles.addButtonDisabled]}
+                  onPress={addPrayer}
+                  disabled={!title.trim() || loading}
+                >
+                  <View style={styles.addButtonGradient}>
+                    <Plus size={20} color="white" style={{ marginRight: 8 }} />
+                    <Text style={styles.addButtonText}>
+                      {loading ? 'Adding...' : 'Add Prayer'}
+                    </Text>
+                  </View>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
-        </View>
-      )}
+        )}
 
-      {/* Prayers List */}
-      <View style={styles.prayersSection}>
-        <View style={styles.listHeader}>
-          <Text style={styles.sectionTitle}>
-            {selectedStatus === 'all' ? 'All Prayers' : `${selectedStatus.charAt(0).toUpperCase() + selectedStatus.slice(1)} Prayers`}
-          </Text>
-          <Text style={styles.prayerCount}>
-            {filteredPrayers.length} of {prayers.length} prayer{filteredPrayers.length !== 1 ? 's' : ''}
-          </Text>
-        </View>
-        
-        {filteredPrayers.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyStateText}>
-              {searchQuery.trim() ? 'No prayers found' : 'No prayers yet'}
+        {/* Prayers List */}
+        <View style={styles.prayersSection}>
+          <View style={styles.listHeader}>
+            <Text style={styles.sectionTitle}>
+              {selectedStatus === 'all' ? 'All Prayers' : `${selectedStatus.charAt(0).toUpperCase() + selectedStatus.slice(1)} Prayers`}
             </Text>
-            <Text style={styles.emptyStateSubtext}>
-              {searchQuery.trim() ? 'Try adjusting your search or filters' : 'Start by adding your first prayer'}
+            <Text style={styles.prayerCount}>
+              {filteredPrayers.length} of {prayers.length} prayer{filteredPrayers.length !== 1 ? 's' : ''}
             </Text>
-            {!searchQuery.trim() && (
-              <TouchableOpacity
-                style={styles.emptyButton}
-                onPress={() => setShowAddForm(true)}
-              >
-                <Text style={styles.emptyButtonText}>Add Prayer</Text>
-              </TouchableOpacity>
-            )}
           </View>
-        ) : (
-          <View style={styles.prayersList}>
-            {filteredPrayers.map((prayer) => (
-              <View key={prayer.id} style={styles.prayerCard}>
-                <View style={styles.prayerGradient}>
-                  <View style={styles.prayerHeader}>
-                    <View style={styles.prayerInfo}>
-                      <View style={styles.prayerTitleRow}>
-                        {getStatusIcon(prayer.status)}
-                        <Text style={styles.prayerTitle}>{prayer.title}</Text>
-                      </View>
-                      
-                      {prayer.description && (
-                        <Text style={styles.prayerDescription}>{prayer.description}</Text>
-                      )}
-                      
-                      <View style={styles.prayerMeta}>
-                        <View style={[
-                          styles.categoryBadge,
-                          { backgroundColor: getCategoryColor(prayer.category) }
-                        ]}>
-                          <Text style={styles.categoryBadgeText}>
-                            {categories.find(cat => cat.id === prayer.category)?.label}
-                          </Text>
+          
+          {filteredPrayers.length === 0 ? (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyStateText}>
+                {searchQuery.trim() ? 'No prayers found' : 'No prayers yet'}
+              </Text>
+              <Text style={styles.emptyStateSubtext}>
+                {searchQuery.trim() ? 'Try adjusting your search or filters' : 'Start by adding your first prayer'}
+              </Text>
+              {!searchQuery.trim() && (
+                <TouchableOpacity
+                  style={styles.emptyButton}
+                  onPress={() => setShowAddForm(true)}
+                >
+                  <Text style={styles.emptyButtonText}>Add Prayer</Text>
+                </TouchableOpacity>
+              )}
+            </View>
+          ) : (
+            <View style={styles.prayersList}>
+              {filteredPrayers.map((prayer) => (
+                <View key={prayer.id} style={styles.prayerCard}>
+                  <View style={styles.prayerGradient}>
+                    <View style={styles.prayerHeader}>
+                      <View style={styles.prayerInfo}>
+                        <View style={styles.prayerTitleRow}>
+                          {getStatusIcon(prayer.status)}
+                          <Text style={styles.prayerTitle}>{prayer.title}</Text>
                         </View>
-                        
-                        <View style={[
-                          styles.priorityBadge,
-                          { borderColor: getPriorityColor(prayer.priority) }
-                        ]}>
-                          <Text style={[
-                            styles.priorityBadgeText,
-                            { color: getPriorityColor(prayer.priority) }
-                          ]}>
-                            {priorities.find(pri => pri.id === prayer.priority)?.label}
-                          </Text>
+                        <View style={styles.prayerMeta}>
+                          <View style={[styles.categoryBadge, { backgroundColor: getCategoryColor(prayer.category) }]}>
+                            <Text style={styles.categoryBadgeText}>
+                              {categories.find(cat => cat.id === prayer.category)?.label}
+                            </Text>
+                          </View>
+                          <View style={[styles.priorityBadge, { borderColor: getPriorityColor(prayer.priority) }]}>
+                            <Text style={[styles.priorityBadgeText, { color: getPriorityColor(prayer.priority) }]}>
+                              {priorities.find(pri => pri.id === prayer.priority)?.label}
+                            </Text>
+                          </View>
                         </View>
                       </View>
-                      
+                      <View style={styles.prayerActions}>
+                        <TouchableOpacity
+                          style={styles.actionButton}
+                          onPress={() => updatePrayerStatus(prayer.id, prayer.status === 'active' ? 'paused' : 'active')}
+                        >
+                          {prayer.status === 'active' ? <Clock size={16} color="#F59E0B" /> : <Heart size={16} color="#EF4444" />}
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={styles.actionButton}
+                          onPress={() => updatePrayerStatus(prayer.id, 'answered')}
+                        >
+                          <CheckCircle size={16} color="#10B981" />
+                        </TouchableOpacity>
+                        <TouchableOpacity
+                          style={styles.actionButton}
+                          onPress={() => deletePrayer(prayer.id)}
+                        >
+                          <Trash2 size={16} color="#EF4444" />
+                        </TouchableOpacity>
+                      </View>
+                    </View>
+                    
+                    {prayer.description && (
+                      <Text style={styles.prayerDescription} numberOfLines={2}>
+                        {prayer.description}
+                      </Text>
+                    )}
+                    
+                    <View style={styles.prayerFooter}>
                       <Text style={styles.prayerDate}>
                         {new Date(prayer.created_at).toLocaleDateString()}
                       </Text>
-                    </View>
-                    
-                    <View style={styles.prayerActions}>
-                      {prayer.status === 'active' && (
-                        <>
-                          <TouchableOpacity
-                            style={styles.actionButton}
-                            onPress={() => updatePrayerStatus(prayer.id, 'answered')}
-                          >
-                            <CheckCircle size={16} color="#10B981" />
-                          </TouchableOpacity>
-                          <TouchableOpacity
-                            style={styles.actionButton}
-                            onPress={() => updatePrayerStatus(prayer.id, 'paused')}
-                          >
-                            <Clock size={16} color="#F59E0B" />
-                          </TouchableOpacity>
-                        </>
+                      {prayer.answered_at && (
+                        <Text style={styles.answeredDate}>
+                          Answered: {new Date(prayer.answered_at).toLocaleDateString()}
+                        </Text>
                       )}
-                      
-                      {prayer.status === 'paused' && (
-                        <TouchableOpacity
-                          style={styles.actionButton}
-                          onPress={() => updatePrayerStatus(prayer.id, 'active')}
-                        >
-                          <Heart size={16} color="#EF4444" />
-                        </TouchableOpacity>
-                      )}
-                      
-                      <TouchableOpacity
-                        style={styles.actionButton}
-                        onPress={() => deletePrayer(prayer.id)}
-                      >
-                        <Trash2 size={16} color="#EF4444" />
-                      </TouchableOpacity>
                     </View>
                   </View>
                 </View>
-              </View>
-            ))}
-          </View>
-        )}
-      </View>
-      
-      {/* Bottom spacing for tab bar */}
-      <View style={styles.bottomSpacing} />
+              ))}
+            </View>
+          )}
+        </View>
+        
+        {/* Bottom spacing */}
+        <View style={styles.bottomSpacing} />
+      </ScrollView>
     </View>
   );
 }
@@ -529,10 +538,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
-  scrollView: {
+  mainScrollView: {
     flex: 1,
-    paddingHorizontal: 20,
-    paddingBottom: 140,
   },
   statsContainer: {
     flexDirection: 'row',
@@ -621,6 +628,9 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     paddingHorizontal: 20,
   },
+  formScrollView: {
+    flex: 1,
+  },
   formGradient: {
     backgroundColor: 'white',
     padding: 24,
@@ -691,6 +701,28 @@ const styles = StyleSheet.create({
     color: '#1F2937',
     fontWeight: '500',
   },
+  categoryLabelSelected: {
+    color: 'white',
+    fontWeight: '600',
+  },
+  selectedIndicator: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    backgroundColor: '#3B82F6',
+    borderRadius: 10,
+    width: 20,
+    height: 20,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: 'white',
+  },
+  selectedIndicatorText: {
+    fontSize: 12,
+    color: 'white',
+    fontWeight: 'bold',
+  },
   priorityGrid: {
     flexDirection: 'row',
     gap: 8,
@@ -712,6 +744,9 @@ const styles = StyleSheet.create({
   },
   priorityLabel: {
     fontSize: 14,
+    fontWeight: '500',
+  },
+  priorityLabelSelected: {
     fontWeight: '600',
   },
   formButtons: {
@@ -830,29 +865,28 @@ const styles = StyleSheet.create({
   },
   prayerInfo: {
     flex: 1,
-    marginRight: 16,
   },
   prayerTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
     gap: 8,
+    marginBottom: 8,
   },
   prayerTitle: {
-    fontSize: 18,
-    fontWeight: '700',
+    fontSize: 16,
+    fontWeight: '600',
     color: '#1F2937',
     flex: 1,
-  },
-  prayerDescription: {
-    fontSize: 14,
-    color: '#6B7280',
-    marginBottom: 12,
-    lineHeight: 20,
   },
   prayerMeta: {
     flexDirection: 'row',
     gap: 8,
+    marginBottom: 8,
+  },
+  prayerDescription: {
+    fontSize: 14,
+    color: '#6B7280',
+    lineHeight: 20,
     marginBottom: 8,
   },
   categoryBadge: {
@@ -878,8 +912,14 @@ const styles = StyleSheet.create({
   },
   prayerDate: {
     fontSize: 12,
-    color: '#9CA3AF',
+    color: '#6B7280',
     fontWeight: '500',
+  },
+  answeredDate: {
+    fontSize: 12,
+    color: '#6B7280',
+    fontWeight: '500',
+    marginTop: 4,
   },
   prayerActions: {
     flexDirection: 'row',
@@ -894,6 +934,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderWidth: 1,
     borderColor: '#E5E7EB',
+  },
+  prayerFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 12,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: '#E5E7EB',
   },
   bottomSpacing: {
     height: 100,

@@ -33,7 +33,7 @@ interface QuizQuestion {
   explanation: string;
   category: string;
   difficulty: 'easy' | 'medium' | 'hard';
-  testament: 'old' | 'new';
+  testament: 'old' | 'new' | 'both';
   book_reference: string;
   verse_reference: string;
 }
@@ -52,6 +52,7 @@ export default function BibleQuizScreen() {
   const [correctAnswers, setCorrectAnswers] = useState(0);
   const [showPowerUpModal, setShowPowerUpModal] = useState(false);
   const [selectedPowerUp, setSelectedPowerUp] = useState<'hints' | 'fifty_fifty' | 'extra_time' | null>(null);
+  const [answerCountdown, setAnswerCountdown] = useState(5);
 
   // Animation values
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -68,7 +69,7 @@ export default function BibleQuizScreen() {
   ]).current;
 
   // Timer ref
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Sample quiz data (in a real app, this would come from your database)
   const sampleQuestions: QuizQuestion[] = [
@@ -152,9 +153,419 @@ export default function BibleQuizScreen() {
       book_reference: 'John',
       verse_reference: 'John 11:35',
     },
+    {
+      id: '6',
+      question: 'Who built the ark according to God\'s instructions?',
+      options: [
+        { id: 0, text: 'Moses', isCorrect: false },
+        { id: 1, text: 'Abraham', isCorrect: false },
+        { id: 2, text: 'Noah', isCorrect: true },
+        { id: 3, text: 'David', isCorrect: false },
+      ],
+      explanation: 'Noah built the ark according to God\'s detailed instructions to save his family and animals from the flood.',
+      category: 'Old Testament Heroes',
+      difficulty: 'easy',
+      testament: 'old',
+      book_reference: 'Genesis',
+      verse_reference: 'Genesis 6:14-16',
+    },
+    {
+      id: '7',
+      question: 'What was the name of Jesus\' mother?',
+      options: [
+        { id: 0, text: 'Elizabeth', isCorrect: false },
+        { id: 1, text: 'Mary', isCorrect: true },
+        { id: 2, text: 'Sarah', isCorrect: false },
+        { id: 3, text: 'Ruth', isCorrect: false },
+      ],
+      explanation: 'Mary was chosen by God to be the mother of Jesus, as described in Luke 1:26-38.',
+      category: 'Jesus & Disciples',
+      difficulty: 'easy',
+      testament: 'new',
+      book_reference: 'Luke',
+      verse_reference: 'Luke 1:26-38',
+    },
+    {
+      id: '8',
+      question: 'How many days and nights did Jesus fast in the wilderness?',
+      options: [
+        { id: 0, text: '30 days', isCorrect: false },
+        { id: 1, text: '40 days', isCorrect: true },
+        { id: 2, text: '50 days', isCorrect: false },
+        { id: 3, text: '60 days', isCorrect: false },
+      ],
+      explanation: 'Jesus fasted for 40 days and 40 nights in the wilderness, where He was tempted by Satan.',
+      category: 'Jesus & Disciples',
+      difficulty: 'medium',
+      testament: 'new',
+      book_reference: 'Matthew',
+      verse_reference: 'Matthew 4:1-2',
+    },
+    {
+      id: '9',
+      question: 'Who was thrown into the lions\' den but was protected by God?',
+      options: [
+        { id: 0, text: 'Daniel', isCorrect: true },
+        { id: 1, text: 'David', isCorrect: false },
+        { id: 2, text: 'Joseph', isCorrect: false },
+        { id: 3, text: 'Moses', isCorrect: false },
+      ],
+      explanation: 'Daniel was thrown into the lions\' den for praying to God, but God sent an angel to shut the lions\' mouths.',
+      category: 'Old Testament Heroes',
+      difficulty: 'medium',
+      testament: 'old',
+      book_reference: 'Daniel',
+      verse_reference: 'Daniel 6:16-23',
+    },
+    {
+      id: '10',
+      question: 'What is the first book of the New Testament?',
+      options: [
+        { id: 0, text: 'Mark', isCorrect: false },
+        { id: 1, text: 'Matthew', isCorrect: true },
+        { id: 2, text: 'Luke', isCorrect: false },
+        { id: 3, text: 'John', isCorrect: false },
+      ],
+      explanation: 'Matthew is the first book of the New Testament, written by the disciple Matthew.',
+      category: 'Bible Facts',
+      difficulty: 'easy',
+      testament: 'new',
+      book_reference: 'Matthew',
+      verse_reference: 'Matthew 1:1',
+    },
+    {
+      id: '11',
+      question: 'Who was the first king of Israel?',
+      options: [
+        { id: 0, text: 'David', isCorrect: false },
+        { id: 1, text: 'Solomon', isCorrect: false },
+        { id: 2, text: 'Saul', isCorrect: true },
+        { id: 3, text: 'Samuel', isCorrect: false },
+      ],
+      explanation: 'Saul was the first king of Israel, anointed by Samuel, but later rejected by God for disobedience.',
+      category: 'Old Testament Kings',
+      difficulty: 'medium',
+      testament: 'old',
+      book_reference: '1 Samuel',
+      verse_reference: '1 Samuel 10:1',
+    },
+    {
+      id: '12',
+      question: 'What miracle did Jesus perform at the wedding in Cana?',
+      options: [
+        { id: 0, text: 'Healed the sick', isCorrect: false },
+        { id: 1, text: 'Turned water into wine', isCorrect: true },
+        { id: 2, text: 'Fed 5000 people', isCorrect: false },
+        { id: 3, text: 'Raised the dead', isCorrect: false },
+      ],
+      explanation: 'Jesus performed His first miracle by turning water into wine at the wedding in Cana.',
+      category: 'Jesus & Disciples',
+      difficulty: 'medium',
+      testament: 'new',
+      book_reference: 'John',
+      verse_reference: 'John 2:1-11',
+    },
+    {
+      id: '13',
+      question: 'How many books are in the Bible?',
+      options: [
+        { id: 0, text: '66', isCorrect: true },
+        { id: 1, text: '72', isCorrect: false },
+        { id: 2, text: '73', isCorrect: false },
+        { id: 3, text: '80', isCorrect: false },
+      ],
+      explanation: 'The Protestant Bible contains 66 books: 39 in the Old Testament and 27 in the New Testament.',
+      category: 'Bible Facts',
+      difficulty: 'medium',
+      testament: 'both',
+      book_reference: 'Bible',
+      verse_reference: 'Various',
+    },
+    {
+      id: '14',
+      question: 'Who was the wisest king of Israel?',
+      options: [
+        { id: 0, text: 'David', isCorrect: false },
+        { id: 1, text: 'Solomon', isCorrect: true },
+        { id: 2, text: 'Saul', isCorrect: false },
+        { id: 3, text: 'Hezekiah', isCorrect: false },
+      ],
+      explanation: 'Solomon was known for his wisdom, which God gave him when he asked for understanding to rule God\'s people.',
+      category: 'Old Testament Kings',
+      difficulty: 'medium',
+      testament: 'old',
+      book_reference: '1 Kings',
+      verse_reference: '1 Kings 3:9-12',
+    },
+    {
+      id: '15',
+      question: 'What is the last book of the Bible?',
+      options: [
+        { id: 0, text: 'Jude', isCorrect: false },
+        { id: 1, text: 'Revelation', isCorrect: true },
+        { id: 2, text: 'John', isCorrect: false },
+        { id: 3, text: 'Acts', isCorrect: false },
+      ],
+      explanation: 'Revelation is the last book of the Bible, written by the Apostle John, containing visions of the end times.',
+      category: 'Bible Facts',
+      difficulty: 'easy',
+      testament: 'new',
+      book_reference: 'Revelation',
+      verse_reference: 'Revelation 1:1',
+    },
+    {
+      id: '16',
+      question: 'Who was thrown into a fiery furnace but was unharmed?',
+      options: [
+        { id: 0, text: 'Daniel', isCorrect: false },
+        { id: 1, text: 'Shadrach, Meshach, and Abednego', isCorrect: true },
+        { id: 2, text: 'David', isCorrect: false },
+        { id: 3, text: 'Joseph', isCorrect: false },
+      ],
+      explanation: 'Shadrach, Meshach, and Abednego were thrown into a fiery furnace for refusing to worship a golden image.',
+      category: 'Old Testament Heroes',
+      difficulty: 'medium',
+      testament: 'old',
+      book_reference: 'Daniel',
+      verse_reference: 'Daniel 3:16-27',
+    },
+    {
+      id: '17',
+      question: 'What is the longest book in the Bible?',
+      options: [
+        { id: 0, text: 'Genesis', isCorrect: false },
+        { id: 1, text: 'Psalms', isCorrect: true },
+        { id: 2, text: 'Isaiah', isCorrect: false },
+        { id: 3, text: 'Matthew', isCorrect: false },
+      ],
+      explanation: 'Psalms is the longest book in the Bible with 150 chapters, containing songs and prayers.',
+      category: 'Bible Facts',
+      difficulty: 'hard',
+      testament: 'old',
+      book_reference: 'Psalms',
+      verse_reference: 'Various',
+    },
+    {
+      id: '18',
+      question: 'Who was the first martyr of the Christian church?',
+      options: [
+        { id: 0, text: 'Peter', isCorrect: false },
+        { id: 1, text: 'Stephen', isCorrect: true },
+        { id: 2, text: 'Paul', isCorrect: false },
+        { id: 3, text: 'James', isCorrect: false },
+      ],
+      explanation: 'Stephen was the first Christian martyr, stoned to death for preaching about Jesus.',
+      category: 'Early Church',
+      difficulty: 'hard',
+      testament: 'new',
+      book_reference: 'Acts',
+      verse_reference: 'Acts 7:54-60',
+    },
+    {
+      id: '19',
+      question: 'What was the name of the place where Jesus was crucified?',
+      options: [
+        { id: 0, text: 'Mount Sinai', isCorrect: false },
+        { id: 1, text: 'Golgotha', isCorrect: true },
+        { id: 2, text: 'Mount Moriah', isCorrect: false },
+        { id: 3, text: 'Mount Zion', isCorrect: false },
+      ],
+      explanation: 'Golgotha, meaning "Place of the Skull," was where Jesus was crucified outside Jerusalem.',
+      category: 'Jesus & Disciples',
+      difficulty: 'hard',
+      testament: 'new',
+      book_reference: 'John',
+      verse_reference: 'John 19:17',
+    },
+    {
+      id: '20',
+      question: 'How many people were saved on Noah\'s ark?',
+      options: [
+        { id: 0, text: '6 people', isCorrect: false },
+        { id: 1, text: '7 people', isCorrect: false },
+        { id: 2, text: '8 people', isCorrect: true },
+        { id: 3, text: '10 people', isCorrect: false },
+      ],
+      explanation: 'Eight people were saved on the ark: Noah, his wife, his three sons, and their wives.',
+      category: 'Old Testament Heroes',
+      difficulty: 'medium',
+      testament: 'old',
+      book_reference: 'Genesis',
+      verse_reference: 'Genesis 7:13',
+    },
+    {
+      id: '21',
+      question: 'What is the meaning of "Emmanuel"?',
+      options: [
+        { id: 0, text: 'God saves', isCorrect: false },
+        { id: 1, text: 'God with us', isCorrect: true },
+        { id: 2, text: 'God is love', isCorrect: false },
+        { id: 3, text: 'God is great', isCorrect: false },
+      ],
+      explanation: 'Emmanuel means "God with us," a name given to Jesus as prophesied in Isaiah.',
+      category: 'Bible Facts',
+      difficulty: 'hard',
+      testament: 'both',
+      book_reference: 'Isaiah/Matthew',
+      verse_reference: 'Isaiah 7:14, Matthew 1:23',
+    },
+    {
+      id: '22',
+      question: 'Who was the father of John the Baptist?',
+      options: [
+        { id: 0, text: 'Zechariah', isCorrect: true },
+        { id: 1, text: 'Joseph', isCorrect: false },
+        { id: 2, text: 'Simeon', isCorrect: false },
+        { id: 3, text: 'Eli', isCorrect: false },
+      ],
+      explanation: 'Zechariah was the father of John the Baptist, a priest who served in the temple.',
+      category: 'Jesus & Disciples',
+      difficulty: 'hard',
+      testament: 'new',
+      book_reference: 'Luke',
+      verse_reference: 'Luke 1:5-25',
+    },
+    {
+      id: '23',
+      question: 'What was the name of the river where Jesus was baptized?',
+      options: [
+        { id: 0, text: 'Jordan River', isCorrect: true },
+        { id: 1, text: 'Nile River', isCorrect: false },
+        { id: 2, text: 'Euphrates River', isCorrect: false },
+        { id: 3, text: 'Tigris River', isCorrect: false },
+      ],
+      explanation: 'Jesus was baptized by John the Baptist in the Jordan River.',
+      category: 'Jesus & Disciples',
+      difficulty: 'medium',
+      testament: 'new',
+      book_reference: 'Matthew',
+      verse_reference: 'Matthew 3:13-17',
+    },
+    {
+      id: '24',
+      question: 'How many years did the Israelites wander in the wilderness?',
+      options: [
+        { id: 0, text: '30 years', isCorrect: false },
+        { id: 1, text: '40 years', isCorrect: true },
+        { id: 2, text: '50 years', isCorrect: false },
+        { id: 3, text: '60 years', isCorrect: false },
+      ],
+      explanation: 'The Israelites wandered in the wilderness for 40 years due to their disobedience and lack of faith.',
+      category: 'Old Testament History',
+      difficulty: 'medium',
+      testament: 'old',
+      book_reference: 'Numbers',
+      verse_reference: 'Numbers 14:33-34',
+    },
+    {
+      id: '25',
+      question: 'What is the first commandment?',
+      options: [
+        { id: 0, text: 'Honor your father and mother', isCorrect: false },
+        { id: 1, text: 'You shall have no other gods before me', isCorrect: true },
+        { id: 2, text: 'Remember the Sabbath day', isCorrect: false },
+        { id: 3, text: 'You shall not kill', isCorrect: false },
+      ],
+      explanation: 'The first commandment is "You shall have no other gods before me," emphasizing monotheism.',
+      category: 'Ten Commandments',
+      difficulty: 'medium',
+      testament: 'old',
+      book_reference: 'Exodus',
+      verse_reference: 'Exodus 20:3',
+    },
+    {
+      id: '26',
+      question: 'Who was the first person to see the risen Jesus?',
+      options: [
+        { id: 0, text: 'Peter', isCorrect: false },
+        { id: 1, text: 'Mary Magdalene', isCorrect: true },
+        { id: 2, text: 'John', isCorrect: false },
+        { id: 3, text: 'Thomas', isCorrect: false },
+      ],
+      explanation: 'Mary Magdalene was the first person to see the risen Jesus on the morning of His resurrection.',
+      category: 'Jesus & Disciples',
+      difficulty: 'hard',
+      testament: 'new',
+      book_reference: 'John',
+      verse_reference: 'John 20:11-18',
+    },
+    {
+      id: '27',
+      question: 'What was the name of the mountain where Moses received the Ten Commandments?',
+      options: [
+        { id: 0, text: 'Mount Sinai', isCorrect: true },
+        { id: 1, text: 'Mount Horeb', isCorrect: false },
+        { id: 2, text: 'Mount Carmel', isCorrect: false },
+        { id: 3, text: 'Mount Tabor', isCorrect: false },
+      ],
+      explanation: 'Moses received the Ten Commandments on Mount Sinai, also called Mount Horeb.',
+      category: 'Old Testament History',
+      difficulty: 'medium',
+      testament: 'old',
+      book_reference: 'Exodus',
+      verse_reference: 'Exodus 19:20',
+    },
+    {
+      id: '28',
+      question: 'How many books did the Apostle Paul write?',
+      options: [
+        { id: 0, text: '10 books', isCorrect: false },
+        { id: 1, text: '13 books', isCorrect: true },
+        { id: 2, text: '15 books', isCorrect: false },
+        { id: 3, text: '17 books', isCorrect: false },
+      ],
+      explanation: 'Paul wrote 13 books of the New Testament, including Romans, Corinthians, Galatians, and others.',
+      category: 'Bible Facts',
+      difficulty: 'hard',
+      testament: 'new',
+      book_reference: 'Various',
+      verse_reference: 'Various',
+    },
+    {
+      id: '29',
+      question: 'What was the name of the giant that David defeated?',
+      options: [
+        { id: 0, text: 'Goliath', isCorrect: true },
+        { id: 1, text: 'Og', isCorrect: false },
+        { id: 2, text: 'Sihon', isCorrect: false },
+        { id: 3, text: 'Nimrod', isCorrect: false },
+      ],
+      explanation: 'David defeated the giant Goliath with a sling and a stone, showing faith in God\'s power.',
+      category: 'Old Testament Heroes',
+      difficulty: 'easy',
+      testament: 'old',
+      book_reference: '1 Samuel',
+      verse_reference: '1 Samuel 17:50',
+    },
+    {
+      id: '30',
+      question: 'What is the meaning of "Christ"?',
+      options: [
+        { id: 0, text: 'Savior', isCorrect: false },
+        { id: 1, text: 'Messiah', isCorrect: false },
+        { id: 2, text: 'Anointed One', isCorrect: true },
+        { id: 3, text: 'King', isCorrect: false },
+      ],
+      explanation: 'Christ means "Anointed One," referring to Jesus as the Messiah promised in the Old Testament.',
+      category: 'Bible Facts',
+      difficulty: 'medium',
+      testament: 'both',
+      book_reference: 'Various',
+      verse_reference: 'Various',
+    },
   ];
 
-  const [questions] = useState<QuizQuestion[]>(sampleQuestions);
+  // Function to shuffle questions randomly
+  const shuffleQuestions = (questions: QuizQuestion[]): QuizQuestion[] => {
+    const shuffled = [...questions];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+    return shuffled;
+  };
+
+  const [questions] = useState<QuizQuestion[]>(() => shuffleQuestions(sampleQuestions));
   const [currentQuestion, setCurrentQuestion] = useState<QuizQuestion | null>(questions[0]);
 
   useEffect(() => {
@@ -300,10 +711,18 @@ export default function BibleQuizScreen() {
       setShowExplanation(true);
     }, 1000);
 
-    // Auto-advance after showing explanation
-    setTimeout(() => {
-      handleNextQuestion();
-    }, 3000);
+    // Start countdown timer for answer review
+    setAnswerCountdown(5);
+    const countdownInterval = setInterval(() => {
+      setAnswerCountdown(prev => {
+        if (prev <= 1) {
+          clearInterval(countdownInterval);
+          handleNextQuestion();
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
   };
 
   const handleNextQuestion = () => {
@@ -317,6 +736,7 @@ export default function BibleQuizScreen() {
       setIsAnswered(false);
       setShowExplanation(false);
       setTimeLeft(45);
+      setAnswerCountdown(5);
       startTimer();
     } else {
       // Quiz completed
@@ -328,8 +748,11 @@ export default function BibleQuizScreen() {
   };
 
   const handleRestartQuiz = () => {
+    // Reshuffle questions for a fresh experience
+    const shuffledQuestions = shuffleQuestions(sampleQuestions);
+    
     setCurrentQuestionIndex(0);
-    setCurrentQuestion(questions[0]);
+    setCurrentQuestion(shuffledQuestions[0]);
     setSelectedAnswer(null);
     setIsAnswered(false);
     setShowExplanation(false);
@@ -337,6 +760,7 @@ export default function BibleQuizScreen() {
     setScore(0);
     setCorrectAnswers(0);
     setTimeLeft(45);
+    setAnswerCountdown(5);
     
     // Reset animations
     optionAnimations.forEach(anim => anim.setValue(0));
@@ -515,7 +939,7 @@ export default function BibleQuizScreen() {
                 <View style={styles.quizFeatures}>
                   <View style={styles.featureItem}>
                     <BookOpen size={20} color="#667eea" />
-                    <Text style={styles.featureText}>{questions.length} Questions</Text>
+                    <Text style={styles.featureText}>{sampleQuestions.length} Questions</Text>
                   </View>
                   <View style={styles.featureItem}>
                     <Timer size={20} color="#667eea" />
@@ -524,6 +948,10 @@ export default function BibleQuizScreen() {
                   <View style={styles.featureItem}>
                     <Zap size={20} color="#667eea" />
                     <Text style={styles.featureText}>Power-ups available</Text>
+                  </View>
+                  <View style={styles.featureItem}>
+                    <Sparkles size={20} color="#667eea" />
+                    <Text style={styles.featureText}>Randomized each time</Text>
                   </View>
                 </View>
 
@@ -684,6 +1112,25 @@ export default function BibleQuizScreen() {
             </LinearGradient>
           </Animated.View>
 
+          {/* Explanation Card - Display below question when answered */}
+          {showExplanation && (
+            <Animated.View style={[styles.explanationCard, { opacity: fadeAnim }]}>
+              <LinearGradient
+                colors={['#D1FAE5', '#A7F3D0']}
+                style={styles.explanationGradient}
+              >
+                <View style={styles.explanationHeader}>
+                  <HelpCircle size={20} color="#065F46" />
+                  <Text style={styles.explanationTitle}>Explanation</Text>
+                  <View style={styles.countdownContainer}>
+                    <Text style={styles.countdownText}>Next question in: {answerCountdown}s</Text>
+                  </View>
+                </View>
+                <Text style={styles.explanationText}>{currentQuestion.explanation}</Text>
+              </LinearGradient>
+            </Animated.View>
+          )}
+
           {/* Options */}
           <View style={styles.optionsContainer}>
             {currentQuestion.options.map((option, index) => {
@@ -761,22 +1208,6 @@ export default function BibleQuizScreen() {
               );
             })}
           </View>
-
-          {/* Explanation */}
-          {showExplanation && (
-            <Animated.View style={[styles.explanationCard, { opacity: fadeAnim }]}>
-              <LinearGradient
-                colors={['rgba(255, 255, 255, 0.95)', 'rgba(255, 255, 255, 0.9)']}
-                style={styles.explanationGradient}
-              >
-                <View style={styles.explanationHeader}>
-                  <HelpCircle size={20} color="#667eea" />
-                  <Text style={styles.explanationTitle}>Explanation</Text>
-                </View>
-                <Text style={styles.explanationText}>{currentQuestion.explanation}</Text>
-              </LinearGradient>
-            </Animated.View>
-          )}
 
           <View style={styles.bottomSpacing} />
         </Animated.ScrollView>
@@ -1101,14 +1532,15 @@ const styles = StyleSheet.create({
 
   // Explanation
   explanationCard: {
-    borderRadius: 16,
+    marginBottom: 20,
+    marginHorizontal: 20,
+    borderRadius: 20,
     overflow: 'hidden',
-    marginBottom: 24,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 4,
+    shadowColor: '#10B981',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.2,
+    shadowRadius: 16,
+    elevation: 8,
   },
   explanationGradient: {
     padding: 20,
@@ -1116,18 +1548,34 @@ const styles = StyleSheet.create({
   explanationHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'space-between',
     marginBottom: 12,
   },
   explanationTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#1F2937',
+    color: '#065F46',
+    flex: 1,
+    marginLeft: 8,
   },
   explanationText: {
     fontSize: 16,
-    color: '#4B5563',
+    color: '#1F2937',
     lineHeight: 24,
+    fontWeight: '500',
+  },
+  countdownContainer: {
+    backgroundColor: 'rgba(6, 95, 70, 0.1)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(6, 95, 70, 0.2)',
+  },
+  countdownText: {
+    fontSize: 14,
+    color: '#065F46',
+    fontWeight: '700',
   },
 
   // Start Screen
