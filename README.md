@@ -5,3 +5,4 @@ bible-daily
 # bible-new
 # bible-new
 # bible-new
+# bible-new
