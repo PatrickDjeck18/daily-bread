@@ -3,3 +3,4 @@ bible-daily
 # daily-bread
 # my-bible
 # bible-new
+# bible-new
